@@ -23,7 +23,7 @@ yazi = { version = "latest", auto_update = true }
 
 # dev tools
 node = { version = "26", auto_update = true }
-uv = { version = "0.13.9", auto_update = true }
+uv = { version = "0.13.10", auto_update = true }
 pixi = { version = "latest", auto_update = true }
 rust = { version = "latest", auto_update = true }
 
@@ -34,9 +34,9 @@ kubectl = { version = "latest", auto_update = true }
 neovim = { version = "latest", auto_update = true }
 
 # Coding Agents
-pi = { version = "1.6.0", auto_update = true }
+pi = { version = "1.6.1", auto_update = true }
 codex = { version = "latest", auto_update = true }
-copilot = { version = "1.0.115", auto_update = true }
+copilot = { version = "1.0.116", auto_update = true }
 amp = { version = "0.0.1792166439-g8235ca", auto_update = true }
 herdr = { version = "latest", auto_update = true }
 [tasks.hello]
