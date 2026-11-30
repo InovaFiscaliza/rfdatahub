@@ -1,0 +1,383 @@
+# PRD — Canalização e qualidade dos dados do SMP
+
+**Status:** proposta para aprovação; não é autorização de implementação nem
+parecer jurídico.
+
+**Data de referência:** 30/11/2026.
+
+**Origem:** [seção 7 do relatório de pesquisa](research/analise-canalizacao-smp-2026.md#7-recomendações).
+
+## 1. Problema e objetivo
+
+A tabela de canalização do SMP e as regras de processamento não representam
+todos os arranjos relevantes e podem descartar dados de origem ou inferir
+frequências a partir de uma interseção apenas parcial. A classificação
+operacional, por si só, não decide se uma licença é válida.
+
+O objetivo é permitir que consumidores dos dados:
+
+1. Identifiquem o arranjo aplicável e a origem regulatória de cada regra.
+2. Diferenciem dados licenciados de origem, frequências inferidas e casos
+   que precisam de análise.
+3. Auditem registros descartados, ambíguos ou com sinais de qualidade sem
+   perder sua rastreabilidade.
+4. Avaliem mudanças de resultado antes de alterar o contrato existente.
+
+**Contexto medido:** no snapshot citado no relatório, 790 linhas
+`LIC-LIC-01` com validade de RF posterior a 30/11/2026 foram descartadas;
+53 eram NR na faixa de 26 GHz. Outras 10.906 linhas FDD mantidas tinham
+largura que extrapolava a cobertura da CSV. Esses números são uma linha de
+base histórica, não metas nem prova da situação de licenças individuais.
+
+## 2. Escopo e limites
+
+O escopo compreende a extração e o processamento do **Serviço Móvel
+Pessoal (SMP, código 010)**, incluindo as saídas agrupada e `full`, seus
+descartes e consumidores da consolidação de estações. Abrange os arranjos
+e as seis recomendações do relatório.
+
+Não fazem parte do escopo: processar todo o SCM ou outros serviços; emitir
+parecer jurídico; consultar ou validar automaticamente todas as licenças
+individuais; corrigir a base da Anatel; presumir que uma frequência
+regulamentada esteja autorizada para qualquer estação; nem identificar a
+localização real de terminais a partir de linhas sintéticas.
+
+O código executável em `extracao/**/*.py` é a fonte de verdade. Os notebooks
+são documentação; não executar exportação que sobrescreva os módulos Python.
+As histórias desta proposta estão em [`ralph/prd.json`](../ralph/prd.json);
+o PRD anterior foi preservado em
+[`ralph/archive/prd-full-pipeline-2026-11-30.json`](../ralph/archive/prd-full-pipeline-2026-11-30.json).
+
+## 3. Princípios e definições
+
+- **Dado de origem:** ocorrência extraída do Mosaico, com seus campos e
+  designação de emissão; uma mesma origem pode produzir mais de uma linha.
+- **Linha inferida:** frequência calculada por regra de canalização, com
+  procedência explícita; não é evidência de terminal ou licença individual.
+- **Arranjo:** FDD pareado, TDD, enlace suplementar ou outro caso
+  explicitamente identificado. Offset só determina um par quando a regra e
+  o contexto aplicáveis sustentam essa inferência.
+- **Cobertura completa ou parcial:** comparação técnica do intervalo
+  calculado a partir da frequência e da largura de emissão com os blocos
+  representados. Essa comparação não substitui a análise do bloco autorizado.
+- **Referência temporal:** data e hora usadas para avaliar vigência, com
+  fuso e tratamento de datas sem horário definidos e registrados.
+- **Padrão de compatibilidade proposto:** a execução atual permanece o
+  padrão; diagnóstico e comportamento alterado são opt-in até aprovação.
+  Resultados ambíguos não são corrigidos ou classificados como ilegais
+  automaticamente.
+
+## 4. Requisitos funcionais
+
+| ID | Requisito | Recomendação |
+|---|---|---:|
+| RF-01 | Manter inventário de arranjos, blocos, fontes normativas, vigência, serviços e restrições, com revisão responsável. | 1 |
+| RF-02 | Distinguir FDD pareado, TDD e enlaces suplementares, incluindo tratamento contextual da Banda S. | 2 |
+| RF-03 | Distinguir cobertura completa, parcial, offsets mistos e ausência de correspondência sem confundir diagnóstico com validade jurídica. | 3 |
+| RF-04 | Investigar frequências classificadas como uplink em estações base, preservando Tx e demais evidências disponíveis. | 4 |
+| RF-05 | Avaliar status, datas e demais sinais de qualidade separadamente da canalização, com política explícita para casos ambíguos. | 5 |
+| RF-06 | Preservar procedência e rastreabilidade de origem, inferências, retenções e descartes em ambos os modos. | 2, 3, 5 |
+| RF-07 | Cobrir as regras e a compatibilidade com testes de regressão e comparação de resultados. | 6 |
+
+### RF-01 — Referência normativa
+
+Antes de publicar alterações, comparar o texto consolidado da Resolução
+773/2025, o PDFF vigente e os atos específicos aplicáveis; registrar data
+da consulta, fonte, versão, responsável pela revisão e restrições. A
+pesquisa anterior não teve acesso integral a todas as páginas e precisa de
+revalidação.
+
+Priorizar 24,25–27,90 GHz, verificando os blocos e restrições; incluir na
+revisão 1.427–1.518, 1.890–1.910 e 4.830–4.950 MHz. A faixa de 1,5 GHz
+pode envolver TDD ou suplemento FDD; a de 4,9 GHz possui restrições
+transitórias. Revisar a Banda S de 1.980–2.010/2.170–2.200 MHz pelo
+serviço e aplicação, e não presumir um par terrestre apenas pelo offset.
+Não preencher automaticamente a lacuna 901–905/946–950 MHz.
+
+A representação deve possibilitar registrar limites e unidades, arranjo,
+sentido do enlace quando aplicável, serviço, referência normativa, vigência
+e restrições. A forma de armazenamento deve ser escolhida durante o desenho;
+adicionar linhas à CSV atual sem representar as diferenças acima não basta.
+
+### RF-02 e RF-03 — Classificação e inferência
+
+- Distinguir FDD pareado, TDD, suplemento de enlace e casos sem informação
+  suficiente. Para TDD, não criar uma segunda linha `ML` apenas por
+  compartilhar a frequência; para suplemento FDD, não inventar um par.
+- Avaliar o intervalo de frequência e largura contra a união dos blocos
+  adjacentes aplicáveis, distinguindo cobertura completa, cobertura parcial,
+  offsets incompatíveis e ausência de correspondência.
+- Tratar largura nula, zero ou inválida e informações incompletas como
+  situações explicitamente diagnosticadas, sem criar um par por suposição.
+- Na nova política, gerar frequência FDD inferida apenas quando houver
+  cobertura e par coerentes com o arranjo representado; casos parciais ou
+  ambíguos devem ser encaminhados para análise. Não dividir uma emissão
+  automaticamente sem decisão técnica e regulatória.
+- Manter os dados originais e registrar a decisão, a regra e a versão
+  consultadas. Nunca chamar o caso de licença ilegal apenas por não
+  corresponder à tabela.
+
+### RF-04 e RF-05 — Investigação e qualidade
+
+Para ocorrências classificadas como uplink em estações base, possibilitar
+comparar `FreqTxMHz`, eventual `FreqRxMHz` disponível na fonte, classe,
+tipo de estação, tecnologia, serviço, ato, consignação e designação.
+`FreqRxMHz` não está na projeção atual e sua qualidade precisa ser
+investigada; não inverter campos nem substituir a inferência cegamente.
+Quando a fonte ou a evidência não estiver disponível, registrar a limitação
+e encaminhar o caso para análise.
+
+Avaliar separadamente `Status.state`, `DataValidade` e canalização.
+Identificar pelo menos `LIC-LIC-01`, `LIC-EXC-01`, status ausente ou
+desconhecido e data anterior, igual, posterior ou ilegível em relação à
+referência temporal. O tratamento efetivo dessas situações deve ser
+aprovado; status e data não provam, isoladamente, a situação jurídica.
+Até essa aprovação, não alterar silenciosamente o filtro Mongo ou o
+conteúdo das saídas existentes.
+
+### RF-06 — Auditoria e procedência
+
+Para cada ocorrência elegível após a extração e a separação de designações,
+permitir rastrear sua origem, agrupamento quando houver, diagnóstico,
+disposição, motivo e eventuais inferências. Identificadores devem distinguir
+ocorrências repetidas no mesmo snapshot: `(Fistel, Estação)` ou `_id`
+isoladamente não garantem essa distinção após a separação de designações.
+
+No novo fluxo, cada ocorrência original deve ter uma disposição principal
+reconciliável — mantida, em quarentena ou descartada — e as linhas
+inferidas devem ser contabilizadas separadamente. No fluxo legado, a
+auditoria deve refletir seu comportamento efetivo, inclusive os descartes
+já existentes. Informar o ponto inicial da contagem: filtros aplicados na
+consulta Mongo estão fora do universo de linhas já extraídas.
+
+Persistir a auditoria de forma vinculada à execução e à versão das regras,
+com detalhes acessíveis apenas conforme a política de dados existente e
+resumos agregados para divulgação. Falhas de leitura das regras ou de
+persistência da auditoria devem ser explícitas, sem informar sucesso nem
+substituir dados anteriores silenciosamente.
+
+## 5. Histórias e critérios de aceitação
+
+As prioridades são ordem sugerida, não datas. Dependências indicam
+pré-requisitos reais; investigações independentes podem ocorrer em paralelo.
+
+### SMP-01 — Estabelecer linha de base e contrato
+
+**Prioridade:** P0. **Dependências:** nenhuma.
+
+Como mantenedor, quero comparar os dois modos com um snapshot identificado
+antes de alterar o processamento.
+
+- Registrar revisão do código, versão/hash da CSV, data e origem do snapshot,
+  configuração, contagens por origem, classificação, status e modo.
+- Registrar esquemas, tipos, nomes dos arquivos e comportamento dos logs e
+  descartes de `smp`, `smp_full` e das saídas consolidadas.
+- Preservar os dados de entrada e permitir repetição com o mesmo snapshot.
+  Os números do relatório servem para comparação somente se o mesmo cache
+  ainda estiver disponível.
+- Documentar falhas de teste preexistentes e limitações de acesso, sem
+  classificá-las automaticamente como regressões novas.
+
+### SMP-02 — Aprovar a matriz regulatória
+
+**Prioridade:** P0. **Dependências:** nenhuma.
+
+Como responsável técnico, quero uma matriz de regras revisada para que a
+atualização seja justificável e rastreável.
+
+- Comparar as faixas existentes e as quatro faixas ausentes de RF-01 com
+  fontes oficiais consolidadas; anotar também Banda S e a lacuna de 900 MHz.
+- Registrar, para cada decisão, os blocos efetivamente aplicáveis, serviço,
+  duplexação, vigência, restrições, fonte e data da consulta.
+- Identificar dúvidas e obter aprovação técnica/regulatória antes de publicar
+  qualquer novo arranjo; não marcar frequência ou estação como autorizada
+  apenas por constar da matriz.
+
+### SMP-03 — Representar arranjos e versões
+
+**Prioridade:** P0. **Dependências:** SMP-01, SMP-02.
+
+Como implementador, quero representar os diferentes arranjos sem transformar
+suplementos ou TDD em pares FDD artificiais.
+
+- A representação distingue FDD pareado, TDD e suplemento, com unidades,
+  limites, vigência, serviço e fonte rastreáveis.
+- FDD pareado registra os dois enlaces e sua relação; TDD não exige um
+  segundo canal em frequência distinta; suplemento não exige par inventado.
+- Regras incompletas, contraditórias ou com limites inválidos produzem erro
+  explícito ou diagnóstico de configuração, sem inferência.
+- O carregamento legado continua utilizável enquanto a migração não for
+  aprovada; versão e atualização das regras são auditáveis.
+
+### SMP-04 — Diagnosticar cobertura e ambiguidades
+
+**Prioridade:** P0. **Dependências:** SMP-03.
+
+Como analista, quero saber por que uma ocorrência corresponde ou não aos
+blocos, inclusive quando cobre mais de um bloco adjacente.
+
+- Um intervalo inteiramente coberto por blocos contíguos compatíveis é
+  distinguido de um intervalo parcialmente coberto, sem cobertura ou com
+  offsets/arranjos incompatíveis.
+- Frequência e largura inválidas ou ausentes têm diagnóstico próprio;
+  limites exatos seguem uma convenção documentada e aprovada.
+- Os exemplos de 892,75 MHz/5 MHz e 2.625 MHz/20 MHz são diagnosticados
+  respectivamente como cobertura parcial e conflito de arranjos/offsets,
+  sem decisão automática sobre a licença.
+- Em modo de diagnóstico, os resultados atuais permanecem inalterados; a
+  aplicação de uma nova política à saída requer opção explícita.
+
+### SMP-05 — Gerar apenas inferências rastreáveis
+
+**Prioridade:** P0. **Dependências:** SMP-03, SMP-04.
+
+Como consumidor, quero distinguir uma frequência calculada de uma informação
+de licença ou de localização real.
+
+- Para um FDD com cobertura e par coerentes, produzir o par conforme a regra
+  aprovada, registrando origem, offset, versão e motivo da inferência.
+- Para TDD, suplemento sem par, cobertura parcial, conflito ou dados
+  insuficientes, não criar uma nova linha FDD sintética por suposição.
+- Preservar a distinção atual entre `MOSAICO-LICENCIAMENTO` e
+  `CANALIZACAO-SMP`; qualquer alteração de classe, esquema ou semântica é
+  versionada e aprovada antes da publicação.
+- A faixa de 26 GHz, após aprovação da matriz, é reconhecida como TDD no
+  contexto aplicável, mantendo a ocorrência de origem sem gerar par FDD.
+
+### SMP-06 — Investigar uplinks em estações base
+
+**Prioridade:** P1. **Dependências:** SMP-01.
+
+Como analista, quero comparar as evidências disponíveis para entender os
+registros classificados como uplink sem presumir erro ou licença inválida.
+
+- Produzir diagnóstico para os registros de interesse com os campos
+  disponíveis descritos em RF-04 e indicar campos ausentes ou inacessíveis.
+- Verificar se `FreqRxMHz` existe e é confiável na fonte antes de propor
+  alteração da projeção; nenhuma frequência é invertida automaticamente.
+- Permitir revisar a amostra de 734 linhas do relatório se o snapshot
+  estiver disponível, sem exigir que dados futuros reproduzam essa contagem.
+- Não divulgar identificadores ou dados técnicos individuais em relatórios
+  públicos; registrar conclusões e limitações em formato agregado.
+
+### SMP-07 — Definir política de qualidade e vigência
+
+**Prioridade:** P1. **Dependências:** SMP-01.
+
+Como responsável pelos dados, quero separar o diagnóstico de qualidade da
+decisão sobre o que entra na saída principal.
+
+- Registrar status e resultado da comparação da validade de RF com uma
+  referência temporal explícita, inclusive valores ausentes, desconhecidos
+  e inválidos.
+- Documentar e obter aprovação para o tratamento de cada caso, inclusive
+  `LIC-EXC-01`, vencidos e data igual à referência; não afirmar que esses
+  sinais, isoladamente, resolvem a situação jurídica.
+- Sem política aprovada, manter filtros e saídas legados e disponibilizar
+  os diagnósticos separadamente.
+
+### SMP-08 — Reconciliar e preservar auditoria
+
+**Prioridade:** P1. **Dependências:** SMP-04, SMP-06, SMP-07.
+
+Como operador, quero explicar as diferenças entre entrada, saída, quarentena,
+descartes e linhas inferidas.
+
+- Para cada modo e execução, reconciliar ocorrências originais desde o
+  ponto de entrada definido em RF-06; manter o vínculo de agrupamentos e
+  contar inferências separadamente.
+- Registrar motivo, regra e versão; conservar evidências disponíveis tanto
+  para registros retidos quanto para registros fora da saída principal.
+- Expor contagens agregadas por diagnóstico, disposição, status e versão,
+  sem exigir igualdade entre contagens agrupadas e não agrupadas.
+- Se a auditoria obrigatória não puder ser persistida, a execução sinaliza
+  falha; não publica resultado como se estivesse completo.
+
+### SMP-09 — Cobrir cenários e regressões
+
+**Prioridade:** P1. **Dependências:** SMP-03, SMP-04, SMP-05, SMP-06, SMP-07, SMP-08.
+
+Como mantenedor, quero testes que detectem perda de rastreabilidade e
+inferências não justificadas.
+
+- Cobrir TDD em 3,5 e 26 GHz, FDD pareado, suplemento sem par e Banda S com
+  contexto insuficiente; nenhum caso deve fabricar autorização ou terminal.
+- Cobrir 829,5 MHz/5 MHz como uplink, 2.625 MHz/20 MHz como conflito e
+  892,75 MHz/5 MHz como cobertura parcial; testar também blocos contíguos,
+  limites exatos e largura ausente, zero ou inválida.
+- Cobrir status licenciado, excluído, ausente e desconhecido; datas antes,
+  iguais, depois e ilegíveis; e preservação da procedência das inferências.
+- Exercitar modos agrupado e `full`, duplicatas/designações e reconciliação
+  de descartes, quarentena e inferências; falha de persistência é visível.
+- Executar os testes pertinentes com as ferramentas do projeto e comparar
+  o modo legado com a linha de base, sem introduzir regressões não aprovadas.
+
+Na implementação, usar os testes existentes como ponto de partida:
+
+```bash
+.venv/bin/python -m unittest tests.test_full_mode tests.test_full_pipeline_check
+```
+
+Quando os caches necessários estiverem disponíveis, o comparador
+`scripts/full_pipeline_check.py` pode criar uma linha de base agrupada com
+`baseline --sample 50000 --out <diretório>` e compará-la com `compare`
+usando a mesma amostra e diretório. Acrescentar testes específicos das novas
+regras e comparação própria do modo `full`: o comando `compare` existente
+não substitui essa verificação.
+
+### SMP-10 — Validar impacto e liberar progressivamente
+
+**Prioridade:** P1. **Dependências:** SMP-01, SMP-02, SMP-05, SMP-08, SMP-09.
+
+Como responsável pela publicação, quero avaliar o impacto antes de alterar o
+resultado consumido pela biblioteca.
+
+- Comparar legado e proposta sobre o mesmo snapshot, em ambos os modos:
+  volume por categoria, alterações de frequência/procedência, retenções,
+  descartes e impacto nos arquivos consolidados.
+- A revisão deve justificar diferenças e tratar as 53 linhas NR como casos
+  de teste de impacto, não como licenças individualmente verificadas.
+- Medir tempo e memória frente à linha de base; limiares e eventuais
+  regressões exigem aprovação antes de ativação.
+- Manter o comportamento legado por padrão, com ativação explícita do novo
+  fluxo, plano de reversão e documentação dos contratos e diferenças.
+- Publicar o novo comportamento somente após aprovação técnica/regulatória,
+  decisão de produto sobre políticas pendentes e aceite dos consumidores.
+
+## 6. Métricas e critérios de sucesso
+
+1. **Rastreabilidade:** 100% das ocorrências no universo definido de cada
+   execução reconciliadas com sua disposição; inferências contadas à parte.
+2. **Segurança da inferência:** zero pares FDD produzidos no novo fluxo para
+   TDD, suplemento sem par, cobertura parcial ou conflito de offsets.
+3. **Transparência:** todo diagnóstico de canalização e toda inferência
+   identificam a versão da regra; contagens por categoria são reproduzíveis
+   para o mesmo snapshot e configuração.
+4. **Compatibilidade:** com a nova política desativada, o esquema e o
+   conteúdo das saídas legadas permanecem equivalentes à linha de base, sem
+   mudanças não aprovadas.
+5. **Conformidade do processo:** nenhuma regra nova é publicada antes da
+   revisão das fontes oficiais e da aprovação responsável. Não se usa
+   redução de descartes como substituto dessa revisão.
+
+## 7. Decisões pendentes e marcos
+
+Antes da ativação, responsáveis pelo produto e pela análise regulatória
+devem decidir e registrar:
+
+- Política para `LIC-EXC-01`, status desconhecido, validade vencida ou
+  igual à data de referência, incluindo fuso e limites temporais.
+- Disposição de frequências de uplink em estações base, de cobertura
+  parcial, offsets mistos e eventuais dados de recepção conflitantes.
+- Convenção para limites de blocos e precisão numérica; tratamento de
+  designações que atravessam blocos ou arranjos.
+- Formato, retenção e controle de acesso da auditoria; versão e migração
+  de esquemas públicos; impacto aceitável de desempenho.
+- Autoridade responsável pela revisão da matriz e pela aprovação da
+  ativação, inclusive das condições transitórias e da Banda S.
+
+**Marcos propostos:** (1) linha de base e matriz aprovadas; (2) modelo e
+diagnóstico em paralelo ao legado; (3) investigação, qualidade, auditoria e
+testes; (4) comparação de impacto e liberação opt-in; (5) eventual mudança
+do padrão somente após decisão explícita. Cada marco conserva a
+possibilidade de continuar usando o comportamento anterior.

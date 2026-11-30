@@ -92,3 +92,35 @@
 - FULL-15 completed: documented `estacoes_full.parquet`, its differences from grouped output,
   the intermediate full Telecom/SMP files, CLI flags, and offline harness commands in README.
   The requested `estacoes_full` grep check passed.
+- FULL-12 completed: the full-cache pipeline and grouped baseline comparison passed in 3,701.5
+  seconds (61m41.5s), with peak RSS 28,924,932 KiB (~27.6 GiB). Full-cache invariants passed.
+  Row counts (grouped -> full): Telecom 714,093 -> 7,367,431; SMP 324,519 -> 4,535,285;
+  Estacoes 1,142,170 -> 8,658,427.
+- SMP-01 completed: baseline and contract verified without changing processing code. Snapshot
+  `.rfdatahub-runs/run-kqafkfar`, release 2.0.99, release/source dates 30/11/2026 12:05:37;
+  code revision `7aa47164ff35988fb37708a46011e81ee250335c`; canalizacao_smp.csv SHA-256
+  `ca99a91c445c69fee3440ea1f5968d22300f6442a426c6bc0c1646168e7b2da1`. Grouped baseline:
+  `baseline/sample_50000`; full baseline: `baseline/full/sample_50000`. Test command
+  `.venv/bin/python -m unittest tests.test_full_mode tests.test_full_pipeline_check` passed
+  (16 tests). `baseline --sample 50000`, `compare --sample 50000`,
+  `full-invariants --sample 50000` and `full --sample 50000` passed. A second full run in
+  `/tmp/ralph-smp01-full-repeat/sample_50000` matched all five full artifacts exactly by
+  dtype-aware frame comparison: telecom_full 50,000x20, smp_full 99,764x20, estacoes_full
+  190,671x30, estacoes 136,048x30, log 5,024x1.
+  At sample size 50,000 the grouped outputs have Telecom 11,924 rows (classes
+  BB 8/BR 1,624/FB 665/FC 10/FX 3,710/ML 5,256/TX 6/XR 645; statuses
+  LIC-EXC-01 246/LIC-LIC-01 11,678) and SMP 16,268 (FB 8,150/ML 8,118;
+  statuses LIC-EXC-01 524/LIC-LIC-01 15,744). Full outputs have Telecom 50,000
+  (BB 8/BR 1,643/FB 770/FC 10/FX 4,012/ML 42,890/TX 6/XR 661; statuses
+  LIC-EXC-01 327/LIC-LIC-01 49,673) and SMP 99,764 (FB 49,985/ML 49,779;
+  statuses LIC-EXC-01 5,124/LIC-LIC-01 94,640). These are sample counts, not
+  license validity conclusions. Grouped Telecom/SMP outputs are 18 columns and retain
+  Multiplicidade; full outputs are 20 columns, include Tecnologia and omit Multiplicidade.
+  Estacoes grouped/full outputs have 30 columns; full has inline Log and no Multiplicidade.
+  `log.parquet` has one string column; grouped station Log references its integer IDs, while
+  full station Log is inline. Sample discarded SMP rows: grouped 232, full 883; full reasons
+  LIC-LIC-01: 734 Uplink/56 Inválida; LIC-EXC-01: 45 Uplink/48 Inválida.
+  The current full consolidated output has 8,676,074 rows versus 8,676,081 in the historical
+  snapshot; processed Stel/Radcom caches differ, while SRD/Aero and the SMP/Telecom raw/full
+  caches match by SHA-256. Treat the seven-row difference as snapshot/cache variance, not a
+  demonstrated regression. Baseline artifacts remain ignored; no parquet files were staged.
