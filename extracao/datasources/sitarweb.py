@@ -38,7 +38,7 @@ SQLSERVER_PARAMS = {
     "trusted_conn": True,
     "mult_results": True,
     "encrypt": False,
-    "timeout": int(os.environ.get("SQL_TIMEOUT")),
+    "timeout": int(os.environ.get("SQL_TIMEOUT", "30")),
 }
 
 if sys.platform in ("linux", "darwin", "cygwin"):
