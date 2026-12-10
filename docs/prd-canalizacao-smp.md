@@ -368,6 +368,31 @@ descartes e linhas inferidas.
 - Se a auditoria obrigatória não puder ser persistida, a execução sinaliza
   falha; não publica resultado como se estivesse completo.
 
+**Política aprovada em 10/12/2026:** auditoria opt-in e local. Somente a
+conta executora acessa os detalhes. Não sincronizar nem publicar o diretório;
+compartilhar apenas `summary.json`. Preservar os arquivos até encerrar a
+revisão; a remoção é responsabilidade do operador, conforme a política
+institucional. Não há limpeza automática.
+
+Ativar com `Smp(audit_reference=referência_com_fuso, read_cache=True)`. Usar
+`full=True` para o modo full e fornecer `channel_catalog` para auditar o
+fluxo experimental; sem catálogo, audita-se o legado. Após `update()`,
+`save(pasta_local_privada)` retorna o diretório da execução. O modo auditado
+não sobrescreve o cache bruto nem as saídas padrão. A pasta da execução só
+fica disponível após a gravação de todos os arquivos, incluindo a auditoria.
+
+`occurrences.parquet` identifica as ocorrências após a separação das
+designações e associa cada uma ao representante do grupo e à posição na
+saída ou no arquivo de descartes, quando aplicável. Membros representados
+no resultado contam como ocorrências mantidas, não como novas linhas do
+Parquet. `inferences.parquet` vincula cada linha sintética à ocorrência
+que a gerou. `summary.json` separa contagens de ocorrências, linhas
+observadas, linhas sintéticas e descartes físicos por execução e versão.
+Os motivos refletem as etapas efetivas: por exemplo, falta de chaves de
+agrupamento, descarte por canalização no legado e filtro de localização.
+Não há regra nova de quarentena ou descarte por diagnóstico, status ou
+validade; o total de quarentena é zero nesta política.
+
 ### SMP-09 — Cobrir cenários e regressões
 
 **Prioridade:** P1. **Dependências:** SMP-03, SMP-04, SMP-05, SMP-06, SMP-07, SMP-08.
@@ -446,8 +471,8 @@ devem decidir e registrar:
   parcial, offsets mistos e eventuais dados de recepção conflitantes.
 - Convenção para limites de blocos e precisão numérica; tratamento de
   designações que atravessam blocos ou arranjos.
-- Formato, retenção e controle de acesso da auditoria; versão e migração
-  de esquemas públicos; impacto aceitável de desempenho.
+- Versão e migração de esquemas públicos; impacto aceitável de desempenho.
+  A política de acesso e retenção da auditoria local está na SMP-08.
 - Autoridade responsável pela revisão da matriz e pela aprovação da
   ativação, inclusive das condições transitórias e da Banda S.
 

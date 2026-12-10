@@ -13,7 +13,10 @@ __all__ = ["MONGO_URI", "Smp"]
 import gc
 import json
 import os
+from datetime import datetime
 from decimal import Context, Decimal, localcontext
+from hashlib import sha256
+from io import BytesIO
 
 import numpy as np
 import pandas as pd
@@ -31,6 +34,15 @@ from extracao.constants import (
 )
 
 from ..location import Geography
+from ..smp_audit import (
+    CHANNEL,
+    DESIGNATION,
+    OCCURRENCE,
+    PRIVATE_COLUMNS,
+    RULE,
+    TOKEN,
+    SmpAudit,
+)
 from ..smp_channel_rules import Arrangement, ChannelCatalog, Coverage, diagnose_channel
 from .mosaico import Mosaico, full_columns
 
@@ -53,11 +65,14 @@ class Smp(Mosaico):
         full: bool = False,
         *,
         channel_catalog: ChannelCatalog | None = None,
+        audit_reference: datetime | None = None,
     ) -> None:
         super().__init__(mongo_uri, read_cache)
         self.limit = limit
         self.full = full
         self.channel_catalog = channel_catalog
+        self.audit_reference = audit_reference
+        self._audit = None
 
     @property
     def stem(self):
@@ -104,9 +119,9 @@ class Smp(Mosaico):
         return self._extract(self.collection, pipeline)
 
     @staticmethod
-    def read_channels():
+    def read_channels(source=None):
         """Reads and formats the SMP channels files"""
-        channels = pd.read_csv(CHANNELS, dtype="string")
+        channels = pd.read_csv(CHANNELS if source is None else source, dtype="string")
         cols = ["Downlink_Inicial", "Downlink_Final", "Uplink_Inicial", "Uplink_Final"]
         channels[cols] = channels[cols].astype("float")
         channels = channels.sort_values(["Downlink_Inicial"], ignore_index=True)
@@ -133,12 +148,15 @@ class Smp(Mosaico):
     def validate_channels(
         self,
         df: pd.DataFrame,  # DataFrame with the original channels info
+        *,
+        channels: pd.DataFrame | None = None,
     ) -> pd.DataFrame:  # DataFrame with the channels validated and added info
         """Read the SMP channels file, validate and merge the channels present in df"""
         bw = df["Largura_Emissão(kHz)"].astype("float") / 2000  # Unidade em kHz
         df["Início_Canal_Down"] = df.Frequência.astype(float) - bw
         df["Fim_Canal_Down"] = df.Frequência.astype(float) + bw
-        channels = self.read_channels()
+        if channels is None:
+            channels = self.read_channels()
         grouped_channels = df.groupby(
             ["Início_Canal_Down", "Fim_Canal_Down"], as_index=False
         ).size()
@@ -228,6 +246,8 @@ class Smp(Mosaico):
     ) -> pd.DataFrame:
         frequencies = []
         logs = []
+        audited = OCCURRENCE in df
+        diagnoses, rules = [], []
         version = f"catalogo={catalog.version}; sha256={catalog.sha256}"
         with localcontext(Context(prec=28)):
             for frequency, width, station_class, previous in zip(
@@ -239,6 +259,9 @@ class Smp(Mosaico):
                     for match in diagnosis.matches
                 )
                 log = f"MOSAICO-SMP: cobertura={diagnosis.coverage.value}; {version}; regras={matches or '-'}"
+                if audited:
+                    diagnoses.append(diagnosis.coverage.value)
+                    rules.append(matches or None)
                 if diagnosis.issues:
                     log += f"; entradas={', '.join(diagnosis.issues)}"
                 inferred = None
@@ -269,7 +292,7 @@ class Smp(Mosaico):
                 )
                 logs.append(json.dumps(history, ensure_ascii=False))
 
-        return df.assign(
+        df = df.assign(
             **{
                 "Frequência": pd.to_numeric(df["Frequência"], errors="coerce").astype(
                     "float"
@@ -281,6 +304,10 @@ class Smp(Mosaico):
                 "Log": pd.Series(logs, index=df.index, dtype="string"),
             }
         )
+        if audited:
+            df[CHANNEL] = pd.Series(diagnoses, index=df.index, dtype="string")
+            df[RULE] = pd.Series(rules, index=df.index, dtype="string")
+        return df
 
     @staticmethod
     def substitute_coordinates(
@@ -325,22 +352,89 @@ class Smp(Mosaico):
         df: pd.DataFrame,  # Source dataframe
     ) -> pd.DataFrame:  # Final processed dataframe
         """Formats, cleans, groups, adds and standardizes the queried data from the database"""
+        self._audit = None
         df = df.rename(columns=self.cols_mapping)
-        df = self.split_designacao(df)
-        if self.full:
+        audit = None
+        channels = None
+        if self.audit_reference is not None:
+            self.discarded = pd.DataFrame(columns=self.columns)
+            df[DESIGNATION] = df["Designação_Emissão"]
+            df = self.split_designacao(df, token_column=TOKEN)
+            df[OCCURRENCE] = range(len(df))
+            if self.channel_catalog is None:
+                content = CHANNELS.read_bytes()
+                channels = self.read_channels(BytesIO(content))
+                version, fingerprint = "legacy-csv", sha256(content).hexdigest()
+            else:
+                version, fingerprint = (
+                    self.channel_catalog.version,
+                    self.channel_catalog.sha256,
+                )
+            audit = SmpAudit(
+                df,
+                self.audit_reference,
+                full=self.full,
+                version=version,
+                fingerprint=fingerprint,
+            )
             df = self.tag_groups(self.ungrouped(df), self.agg_cols, self.stem)
+            audit.record_groups(df, full=self.full)
+            if not self.full:
+                df = self._aggregate_prepared(
+                    df.drop(columns=[COL_GRUPO, COL_GRUPO_PRINCIPAL]),
+                    self.agg_cols,
+                    self.agg_log,
+                )
         else:
-            df = self.aggregate(df, self.agg_cols, self.agg_log)
+            df = self.split_designacao(df)
+            if self.full:
+                df = self.tag_groups(self.ungrouped(df), self.agg_cols, self.stem)
+            else:
+                df = self.aggregate(df, self.agg_cols, self.agg_log)
         if self.channel_catalog is None:
-            df = self.validate_channels(df)
+            df = (
+                self.validate_channels(df)
+                if channels is None
+                else self.validate_channels(df, channels=channels)
+            )
             df = self.generate_uplink(df)
         else:
             df = self._generate_catalog_uplink(df, self.channel_catalog)
+        if audit is not None:
+            channel_columns = (
+                [CHANNEL, RULE]
+                if self.channel_catalog is not None
+                else ["Canalização", "Blocos_Downlink"]
+            )
+            checked = df[[OCCURRENCE, *channel_columns]].copy()
         df = self.substitute_coordinates(df)
+        if audit is not None:
+            # The IBGE merge converts its input columns to strings.
+            df[OCCURRENCE] = df[OCCURRENCE].astype("int64")
         df = self.input_fixed_columns(df)
+        if audit is not None:
+            audit.reconcile(checked, self.discarded, df)
+            self.discarded = self.discarded.drop(
+                columns=list(PRIVATE_COLUMNS), errors="ignore"
+            )
         columns = (
             full_columns(self.columns, (COL_GRUPO, COL_GRUPO_PRINCIPAL))
             if self.full
             else self.columns
         )
-        return df.loc[:, columns]
+        result = df.loc[:, columns]
+        self._audit = audit
+        return result
+
+    def update(self):
+        if self.audit_reference is None:
+            return super().update()
+        self._audit = None
+        self.df = self._format(self.extraction())
+
+    def save(self, folder=None):
+        if self.audit_reference is None:
+            return super().save(folder)
+        if self._audit is None:
+            raise ValueError("SMP audit: run update before saving")
+        return self._audit.save(self, folder)

@@ -187,3 +187,13 @@
   convertidos para data civil em `America/Sao_Paulo`; igualdade é categoria
   própria. Passaram 31 testes de qualidade, diagnóstico e regressão.
   Filtros, inferências e saídas permanecem intactos.
+- SMP-08 concluída em 10/12/2026: o usuário aprovou auditoria privada
+  por execução, retenção até encerrar a revisão e remoção pelo operador.
+  `Smp(audit_reference=...)` reconcilia ocorrências, grupos, descartes e
+  inferências e grava um pacote local de forma atômica, com resumo agregado.
+  Status e validade são diagnósticos; quarentena permanece zero. Passaram
+  34 testes, incluindo falha de persistência sem sobrescrita. No snapshot
+  local de 30/11/2026, a amostra de 5.000 ocorrências produziu os mesmos
+  DataFrames e descartes com e sem auditoria, em ambos os fluxos. A saída
+  observada agrupada tinha 1.270 linhas e a full, 5.000; as inferências
+  foram contadas separadamente (1.265 e 4.988).
