@@ -334,6 +334,23 @@ decisão sobre o que entra na saída principal.
 - Sem política aprovada, manter filtros e saídas legados e disponibilizar
   os diagnósticos separadamente.
 
+**Política diagnóstica `2026-12-10.1`, aprovada em 10/12/2026.** Status
+e validade são independentes e não alteram filtros, inferências ou saídas.
+
+| Evidência | Tratamento |
+|---|---|
+| `LIC-LIC-01` / `LIC-EXC-01` | Registrar cada código separadamente, sem concluir que a outorga está vigente ou foi cancelada. |
+| Status ausente / desconhecido | Distinguir ausência (nulo ou branco) de código desconhecido; sinalizar para revisão, sem exclusão. |
+| Validade antes / igual / depois da referência | Registrar `before`, `equal` ou `after`. A data igual fica em categoria própria: não é vencimento automático nem comprovação de vigência. |
+| Validade ausente / ilegível | Registrar `missing` para nulo ou branco e `unreadable` para valores inválidos, formatos ambíguos ou timestamps sem fuso; sinalizar para revisão. |
+
+`extracao.smp_quality.diagnose_quality(Status, Validade_RF, reference=...)`
+exige um `datetime` explícito com fuso. Converte a referência e timestamps
+de validade com fuso explícito em datas civis de `America/Sao_Paulo`.
+Uma data ISO `AAAA-MM-DD` já é uma data civil e não sofre conversão. A
+função retorna o status, a relação da validade com a referência e a data
+civil usada, sem alterar os valores de origem nem avaliar licenças.
+
 ### SMP-08 — Reconciliar e preservar auditoria
 
 **Prioridade:** P1. **Dependências:** SMP-04, SMP-06, SMP-07.
@@ -423,8 +440,8 @@ resultado consumido pela biblioteca.
 Antes da ativação, responsáveis pelo produto e pela análise regulatória
 devem decidir e registrar:
 
-- Política para `LIC-EXC-01`, status desconhecido, validade vencida ou
-  igual à data de referência, incluindo fuso e limites temporais.
+- Eventual alteração dos filtros ou da saída com base em status ou
+  validade; a política diagnóstica está aprovada na SMP-07.
 - Disposição de frequências de uplink em estações base, de cobertura
   parcial, offsets mistos e eventuais dados de recepção conflitantes.
 - Convenção para limites de blocos e precisão numérica; tratamento de

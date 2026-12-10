@@ -155,8 +155,8 @@
         ".venv/bin/python -m unittest tests.test_smp_quality",
         "MANUAL: Conferir política, referência temporal, casos limítrofes e evidência de aprovação do responsável."
       ],
-      "passes": false,
-      "notes": "Aprovação da política depende de decisão humana; sem ela, registrar bloqueio e manter passes=false."
+      "passes": true,
+      "notes": "Política diagnóstica 2026-12-10.1 aprovada pelo usuário em 10/12/2026 e registrada no PRD detalhado. Status e validade são avaliados independentemente, com referência explícita e comparação por data civil em America/Sao_Paulo. Data igual permanece distinta de antes e depois. Nenhuma alteração de filtro, saída ou inferência, nem conclusão sobre vigência jurídica."
     },
     {
       "id": "SMP-08",

@@ -181,3 +181,9 @@
   diagnóstico e regressão passaram. Projeção e frequências inalteradas.
   Verificação MANUAL: o usuário aceitou o diagnóstico e as limitações em
   10/12/2026; `passes: true`.
+- SMP-07 concluída em 10/12/2026: o usuário aprovou a política diagnóstica
+  `2026-12-10.1`, implementada em `extracao/smp_quality.py`. Status e validade
+  são independentes. A referência com fuso explícito e os timestamps são
+  convertidos para data civil em `America/Sao_Paulo`; igualdade é categoria
+  própria. Passaram 31 testes de qualidade, diagnóstico e regressão.
+  Filtros, inferências e saídas permanecem intactos.
