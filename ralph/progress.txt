@@ -173,3 +173,11 @@
   frequência observada, versão, SHA-256, regra, offset, origem e motivo.
   Passaram 26 testes de regras e regressão agrupada/full. CSV, saídas
   padrão e publicação não mudaram.
+- SMP-06, 10/12/2026: `scripts.smp_uplink_check` reproduziu o recorte de
+  734 ocorrências de 30/11/2026 (435 WCDMA, 299 LTE), todas com vínculo ao
+  cache bruto. O cache projetado não traz Rx; na fonte atual, todas as 734
+  ocorrências tinham Rx positivo e coerente com o par do catálogo. A
+  consignação não foi confirmada. CLI limitada a agregados; 27 testes de
+  diagnóstico e regressão passaram. Projeção e frequências inalteradas.
+  Verificação MANUAL: o usuário aceitou o diagnóstico e as limitações em
+  10/12/2026; `passes: true`.

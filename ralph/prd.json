@@ -136,8 +136,8 @@
       "verify": [
         "MANUAL: Conferir diagnóstico, disponibilidade e qualidade das evidências, limitações de acesso e ausência de identificadores nos resultados públicos."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Diagnóstico e limitações aceitos na verificação manual em 10/12/2026. scripts/smp_uplink_check.py reproduziu 734 ocorrências vinculadas ao cache bruto e à fonte atual. FreqRxMHz não está no snapshot; na fonte atual, 734/734 valores foram positivos e coincidiram com o enlace previsto pelo catálogo. Consignação não confirmada. Nenhuma alteração de projeção, inversão de campos ou divulgação de registros individuais."
     },
     {
       "id": "SMP-07",

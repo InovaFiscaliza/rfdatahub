@@ -291,6 +291,33 @@ registros classificados como uplink sem presumir erro ou licença inválida.
 - Não divulgar identificadores ou dados técnicos individuais em relatórios
   públicos; registrar conclusões e limitações em formato agregado.
 
+O diagnóstico é somente leitura. Para repetir o recorte histórico, com
+acesso autorizado à fonte atual:
+
+```sh
+.venv/bin/python -m scripts.smp_uplink_check .rfdatahub-runs/run-kqafkfar \
+  --status LIC-LIC-01 --valid-after 2026-11-30 --check-source
+```
+
+Sem `--check-source`, apenas os Parquets locais são lidos. A CLI emite
+somente agregados; `load_cases()` e `review_cases()` retornam detalhes para
+revisão local restrita, sem gravá-los. O cruzamento por chave do documento
+preserva ocorrências repetidas e só compara o par quando o Tx e o contexto
+da fonte atual coincidem com os do snapshot.
+
+**Resultado de 10/12/2026:** as 734 ocorrências do recorte de 30/11/2026
+foram localizadas no cache bruto, com Tx, classe, tipo, tecnologia,
+serviço, ato e designação. Todas eram `FB` do tipo `base` (435 WCDMA e
+299 LTE). O cache não continha `FreqRxMHz`; na leitura de 10/12, as 734
+tinham Rx positivo, diferente de Tx e coincidente com o enlace previsto
+pelo catálogo `2026-12-09.1`, sem divergência nos campos comparados.
+A leitura atual não comprova o Rx histórico nem explica o sentido
+registrado. A referência de consignação não foi confirmada: houve 27
+ocorrências com frequência central preenchida, nenhuma com os campos de
+limite inicial ou final, e esses campos não provam consignação.
+Não há proposta de alterar a projeção, inverter frequências ou validar
+licenças a partir desse recorte.
+
 ### SMP-07 — Definir política de qualidade e vigência
 
 **Prioridade:** P1. **Dependências:** SMP-01.
