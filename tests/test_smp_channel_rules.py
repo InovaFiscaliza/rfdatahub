@@ -4,9 +4,13 @@ import unittest
 from dataclasses import replace
 from decimal import localcontext
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 
+from extracao.constants import COL_GRUPO, COL_GRUPO_PRINCIPAL, COLS_STEL
+from extracao.datasources.mosaico import full_columns
+from extracao.datasources.smp import Smp
 from extracao.smp_channel_rules import (
     Arrangement,
     ChannelRulesError,
@@ -192,3 +196,110 @@ class ChannelDiagnosisTests(unittest.TestCase):
                 self.assertEqual(result.coverage, Coverage.INVALID_INPUT)
                 self.assertEqual(result.issues, issues)
                 self.assertEqual(result.matches, ())
+
+
+class CatalogInferenceTests(unittest.TestCase):
+    @staticmethod
+    def raw_stations():
+        base = {
+            "NumFistel": "10",
+            "NumServico": "010",
+            "NomeEntidade": "Test",
+            "SiglaUf": "SP",
+            "NomeMunicipio": "São Paulo",
+            "CodMunicipio": "3550308",
+            "DataValidade": "2030-01-01",
+            "Tecnologia": "LTE",
+            "Latitude": "-23.5",
+            "Longitude": "-46.6",
+            "state": "LIC-LIC-01",
+            "Log": '[{"Log": "Registro de origem"}]',
+        }
+        cases = (
+            ("879.05", "200KG7W", "FB"),
+            ("26325", "20M0G7W", "FB"),
+            ("3555", "5M00G7W", "FB"),
+            ("1432", "5M00G7W", "FB"),
+            ("892.75", "5M00G7W", "FB"),
+            ("2625", "20M0G7W", "FB"),
+            ("829.5", "5M00G7W", "FB"),
+            ("879.5", "0H00G7W", "FB"),
+            ("2180", "5M00G7W", "FB"),
+            ("884.05", "200KG7W", "ML"),
+        )
+        return pd.DataFrame(
+            [
+                dict(
+                    base,
+                    NumEstacao=str(number),
+                    FreqTxMHz=frequency,
+                    DesignacaoEmissao=emission,
+                    CodTipoClasseEstacao=station_class,
+                )
+                for number, (frequency, emission, station_class) in enumerate(cases, 1)
+            ],
+            dtype="string",
+        )
+
+    @patch.object(Smp, "read_channels", side_effect=AssertionError("legacy CSV"))
+    @patch.object(Smp, "substitute_coordinates", staticmethod(lambda df: df))
+    def test_opt_in_retains_observations_and_only_derives_coherent_fdd_uplink(
+        self, _read_channels
+    ):
+        catalog = load_channel_catalog()
+        for full, stem in ((False, "smp_catalog"), (True, "smp_catalog_full")):
+            with self.subTest(full=full), tempfile.TemporaryDirectory() as directory:
+                source = Smp(read_cache=True, full=full, channel_catalog=catalog)
+                raw = self.raw_stations()
+                source.df = result = source._format(raw.copy())
+                observed = result[result["Fonte"] == "MOSAICO-LICENCIAMENTO"]
+                inferred = result[result["Fonte"] == "CANALIZACAO-SMP"]
+                self.assertEqual(
+                    observed["Frequência"].tolist(),
+                    raw["FreqTxMHz"].astype(float).tolist(),
+                )
+                expected_columns = (
+                    full_columns(COLS_STEL, (COL_GRUPO, COL_GRUPO_PRINCIPAL))
+                    if full
+                    else COLS_STEL
+                )
+                self.assertEqual(result.columns.tolist(), expected_columns)
+                self.assertTrue(source.discarded.empty)
+                self.assertEqual(inferred["Estação"].tolist(), [1])
+                self.assertEqual(inferred["Classe"].tolist(), ["ML"])
+                self.assertEqual(inferred["Frequência"].tolist(), [834.05])
+
+                derivation = json.loads(inferred["Log"].item())[-1]
+                self.assertEqual(derivation["Original"], "879.05")
+                for text in (
+                    "origem=MOSAICO-LICENCIAMENTO",
+                    "offset_khz=45000",
+                    "850-fdd/fdd/downlink",
+                    f"catalogo={catalog.version}",
+                    f"sha256={catalog.sha256}",
+                    "cobertura integral",
+                ):
+                    self.assertIn(text, derivation["Log"])
+                for station, detail in (
+                    (2, "26000-tdd/tdd/single"),
+                    (3, "3500-tdd/tdd/single"),
+                    (4, "1500-supplement/supplement/single"),
+                    (5, "cobertura=partial"),
+                    (6, "cobertura=conflict"),
+                    (7, "850-fdd/fdd/uplink"),
+                    (8, "bandwidth_invalid"),
+                    (9, "cobertura=none"),
+                    (10, "classe de origem ML nao e FB"),
+                ):
+                    history = json.loads(
+                        observed.loc[observed["Estação"] == station, "Log"].item()
+                    )
+                    self.assertIn(detail, history[-1]["Log"])
+                    self.assertEqual(history[0], {"Log": "Registro de origem"})
+
+                folder = Path(directory)
+                legacy = folder / f"{Smp(full=full).output_stem}.parquet"
+                legacy.write_bytes(b"legacy")
+                source.save(folder)
+                self.assertTrue((folder / f"{stem}.parquet").is_file())
+                self.assertEqual(legacy.read_bytes(), b"legacy")

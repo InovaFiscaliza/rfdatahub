@@ -264,6 +264,17 @@ de licença ou de localização real.
 - A faixa de 26 GHz, após aprovação da matriz, é reconhecida como TDD no
   contexto aplicável, mantendo a ocorrência de origem sem gerar par FDD.
 
+O fluxo experimental é opt-in: `Smp(channel_catalog=load_channel_catalog())`
+(com `full=True` para o modo full). Ele grava `smp_catalog.parquet` ou
+`smp_catalog_full.parquet`, sem substituir as saídas legadas. O diagnóstico de
+canalização não descarta observações. Somente um downlink FDD de estação base
+(`FB` na origem) com cobertura integral e offset coerente gera um uplink;
+uplinks observados nunca são invertidos. O `Log` registra o diagnóstico e, se
+houver inferência, a frequência observada, a origem, o offset, a regra, a
+versão e o SHA-256 do catálogo. A linha sintética continua sendo `ML` de
+`CANALIZACAO-SMP`, não uma licença ou localização de terminal. Os demais
+filtros, agrupamentos e a publicação não mudam nesta etapa.
+
 ### SMP-06 — Investigar uplinks em estações base
 
 **Prioridade:** P1. **Dependências:** SMP-01.

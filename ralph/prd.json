@@ -118,8 +118,8 @@
         ".venv/bin/python -m unittest tests.test_smp_channel_rules",
         ".venv/bin/python -m unittest tests.test_full_mode tests.test_full_pipeline_check"
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Smp(channel_catalog=load_channel_catalog()) ativa o fluxo experimental em arquivos separados do legado. Somente downlinks FDD de origem FB com cobertura integral geram uplink inferido. O Log identifica frequência observada, origem, offset, regras, versão, SHA-256 e motivo. Observações de 26 GHz são retidas como TDD, sem par. Sem publicação nem alteração do comportamento padrão."
     },
     {
       "id": "SMP-06",

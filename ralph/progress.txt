@@ -165,3 +165,11 @@
   não participa da geração de saídas. 892,75 MHz/5 MHz tem cobertura parcial;
   2.625 MHz/20 MHz tem conflito TDD/FDD. Passaram 25 testes focados e de
   regressão agrupada/full. Nenhuma inferência ou política de saída foi ativada.
+- SMP-05 concluída: `Smp(channel_catalog=load_channel_catalog())` habilita
+  inferências FDD rastreáveis em saídas experimentais separadas. A política
+  retém observações sem descartar por canalização, reconhece TDD em 26 GHz
+  e não inverte uplinks observados. Só downlinks FDD de origem FB com
+  cobertura integral geram uma linha `CANALIZACAO-SMP`. O `Log` registra
+  frequência observada, versão, SHA-256, regra, offset, origem e motivo.
+  Passaram 26 testes de regras e regressão agrupada/full. CSV, saídas
+  padrão e publicação não mudaram.
