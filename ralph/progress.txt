@@ -124,3 +124,44 @@
   snapshot; processed Stel/Radcom caches differ, while SRD/Aero and the SMP/Telecom raw/full
   caches match by SHA-256. Treat the seven-row difference as snapshot/cache variance, not a
   demonstrated regression. Baseline artifacts remain ignored; no parquet files were staged.
+- SMP-02 bloqueada: criado o rascunho `docs/research/matriz-regulatoria-smp.md` com fontes
+  oficiais consultadas em 30/11/2026 (Resolução 773/2025, página Anatel atualizada em
+  12/11/2026; PDFF da Resolução 789/2026). O rascunho registra TDD em 1,427–1,518 GHz,
+  1,890–1,910 GHz, 4,830–4,950 GHz e 24,25–27,90 GHz, com suplementação FDD possível em
+  1,5 GHz; uso terrestre complementar por satélite na Banda S; e ausência de bloco na lacuna
+  de 900 MHz. Também aponta inconsistências internas na Resolução 773 e restrições transitórias.
+  Fontes pendentes: atos individuais e de requisitos técnicos, edital 5G, termos de autorização
+  e atos SOR citados no PDFF; confirmar serviço/ato no PDF ou ePDFF; texto compilado/DOU e
+  consulta direta ao Planalto. A página sobre Banda S não foi acessível por CAPTCHA. A vigência
+  aplicável a 4,830–4,950 GHz e 1,895–1,910 GHz, e o escopo da matriz para Banda S e a lacuna
+  de 900 MHz, requerem decisão humana. Não há revisor nem aprovação técnica/regulatória
+  registrada; `passes` permanece false. Corrigida no D5 a unidade ambígua das faixas de 1,4,
+  1,9 e 4,8 GHz.
+- SMP-02, 09/12/2026: incorporada a devolutiva humana das seções 7–8 à matriz e ao PRD.
+  Conferidos os arranjos nos PDFs fornecidos: 211 blocos da CSV correspondem aos
+  arranjos terrestres da 773; os seis restantes são pares legados da Banda S sem
+  suporte como FDD terrestre. As quatro faixas ausentes foram documentadas com os
+  limites e condições do Anexo e do PDFF. Atos, editais e termos específicos não
+  bloqueiam a matriz geral. No fluxo futuro, divergências de canalização geram
+  diagnóstico, não exclusão de registros de origem nem validação de licenças.
+  O PDF da 773 não comprova a compilação vigente; faltam essa conferência e o
+  aceite técnico/regulatório explícito, com responsável e data. `passes` continua
+  false; nenhuma regra executável ou saída legada foi alterada.
+- SMP-02 concluída em 09/12/2026: a seção 10 da matriz registra os aceites
+  humanos da conferência da fonte compilada (15:08) e da revisão
+  técnica/regulatória (15:11). `passes: true`; SMP-03 elegível com SMP-01
+  concluída. A ressalva de proveniência permanece; nenhuma regra foi
+  implementada, ativada ou publicada.
+- SMP-03 concluída: catálogo `2026-12-09.1` e carregador opt-in em
+  `extracao/smp_channel_rules.{json,py}`. A versão e o SHA-256 identificam a
+  configuração carregada. Reconciliação: 211 blocos terrestres da CSV mais
+  119 das quatro tabelas novas; o suplemento reutiliza os blocos de 1,5 GHz.
+  Não foram criados pares para Banda S, para TDD ou para suplemento. O
+  wheel inclui o catálogo. Passaram 20 testes com
+  `.venv/bin/python -m unittest tests.test_smp_channel_rules tests.test_full_mode tests.test_full_pipeline_check`.
+  Nenhuma alteração ao carregador CSV, à inferência ou às saídas legadas.
+- SMP-04 concluída em 10/12/2026: convenção de limites aprovada para diagnóstico
+  pelo usuário e registrada no PRD detalhado. `diagnose_channel` é opt-in e
+  não participa da geração de saídas. 892,75 MHz/5 MHz tem cobertura parcial;
+  2.625 MHz/20 MHz tem conflito TDD/FDD. Passaram 25 testes focados e de
+  regressão agrupada/full. Nenhuma inferência ou política de saída foi ativada.

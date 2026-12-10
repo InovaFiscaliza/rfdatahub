@@ -4,4 +4,5 @@ include CONTRIBUTING.md
 include README.md
 include extracao/aero/arquivos/*
 include extracao/arquivos/*
+include extracao/smp_channel_rules.json
 recursive-exclude * __pycache__

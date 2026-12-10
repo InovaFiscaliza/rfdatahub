@@ -5,11 +5,14 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import date
+from decimal import Context, Decimal, DecimalException, Inexact, localcontext
 from enum import Enum
 from hashlib import sha256
 from itertools import combinations, product
 from pathlib import Path
-from typing import Iterator
+from typing import Iterator, Literal
+
+import pandas as pd
 
 _CATALOG = Path(__file__).with_name("smp_channel_rules.json")
 
@@ -87,6 +90,114 @@ class ChannelCatalog:
     reviewed_on: date
     sources: tuple[str, ...]
     rules: tuple[ChannelRule, ...]
+
+
+class Coverage(str, Enum):
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    NONE = "none"
+    CONFLICT = "conflict"
+    INVALID_INPUT = "invalid_input"
+
+
+@dataclass(frozen=True)
+class ChannelMatch:
+    rule: ChannelRule
+    direction: Literal["uplink", "downlink", "single"]
+    frequency_range: FrequencyRange
+
+
+@dataclass(frozen=True)
+class ChannelDiagnosis:
+    coverage: Coverage
+    matches: tuple[ChannelMatch, ...] = ()
+    issues: tuple[str, ...] = ()
+
+
+def _diagnostic_number(value: object, field: str) -> tuple[Decimal | None, str | None]:
+    if isinstance(value, str):
+        missing = not value.strip()
+    elif isinstance(value, Decimal):
+        missing = value.is_nan()
+    else:
+        missing = pd.api.types.is_scalar(value) and pd.isna(value)
+    if missing:
+        return None, f"{field}_missing"
+    try:
+        number = Decimal(str(value))
+    except DecimalException:
+        return None, f"{field}_invalid"
+    if not number.is_finite() or number <= 0:
+        return None, f"{field}_invalid"
+    return number, None
+
+
+def diagnose_channel(
+    catalog: ChannelCatalog, frequency_mhz: object, bandwidth_khz: object
+) -> ChannelDiagnosis:
+    """Check coverage, not licensing. A block that only touches an edge is ignored.
+
+    Exact fits count. Contiguous blocks combine only with the same arrangement,
+    direction, and offset. Incompatible matches take precedence over gaps.
+    """
+    center, frequency_issue = _diagnostic_number(frequency_mhz, "frequency")
+    width, bandwidth_issue = _diagnostic_number(bandwidth_khz, "bandwidth")
+    if center is None or width is None:
+        issues = tuple(issue for issue in (frequency_issue, bandwidth_issue) if issue)
+        return ChannelDiagnosis(Coverage.INVALID_INPUT, issues=issues)
+
+    with localcontext(Context(prec=28)) as context:
+        context.traps[Inexact] = True
+        try:
+            center_khz = center * 1000
+        except DecimalException:
+            return ChannelDiagnosis(
+                Coverage.INVALID_INPUT, issues=("frequency_invalid",)
+            )
+        try:
+            half_width = width / 2
+            start, end = center_khz - half_width, center_khz + half_width
+        except DecimalException:
+            return ChannelDiagnosis(
+                Coverage.INVALID_INPUT, issues=("bandwidth_invalid",)
+            )
+    if not start < center_khz < end:
+        return ChannelDiagnosis(Coverage.INVALID_INPUT, issues=("bandwidth_invalid",))
+
+    matches = []
+    for rule in catalog.rules:
+        if rule.downlink is None:
+            links = (ChannelMatch(rule, "single", rule.primary),)
+        else:
+            links = (
+                ChannelMatch(rule, "uplink", rule.primary),
+                ChannelMatch(rule, "downlink", rule.downlink),
+            )
+        matches.extend(
+            link
+            for link in links
+            if link.frequency_range.start_khz < end
+            and link.frequency_range.end_khz > start
+        )
+    if not matches:
+        return ChannelDiagnosis(Coverage.NONE)
+
+    matches.sort(key=lambda match: match.frequency_range.start_khz)
+    matched = tuple(matches)
+    signatures = {
+        (match.rule.arrangement, match.direction, match.rule.offset_khz)
+        for match in matched
+    }
+    if len(signatures) > 1:
+        return ChannelDiagnosis(Coverage.CONFLICT, matched)
+
+    covered = start
+    for match in matched:
+        if match.frequency_range.start_khz > covered:
+            break
+        covered = max(covered, match.frequency_range.end_khz)
+    status = Coverage.COMPLETE if covered >= end else Coverage.PARTIAL
+    return ChannelDiagnosis(status, matched)
 
 
 def _fields(value, required, optional=()):

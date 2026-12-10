@@ -81,11 +81,12 @@ o PRD anterior foi preservado em
 
 ### RF-01 — Referência normativa
 
-Antes de publicar alterações, comparar o texto consolidado da Resolução
-773/2025, o PDFF vigente e os atos específicos aplicáveis; registrar data
-da consulta, fonte, versão, responsável pela revisão e restrições. A
-pesquisa anterior não teve acesso integral a todas as páginas e precisa de
-revalidação.
+Antes de publicar alterações, conferir o texto compilado da Resolução
+773/2025 e o PDFF aprovado pela Resolução 789/2026; registrar data da
+consulta, fonte, versão, responsável pela revisão e restrições. Atos de
+requisitos técnicos, atos individuais, editais e termos de autorização
+não integram a matriz geral de canalização. A consulta sobre uma
+autorização específica é separada.
 
 Priorizar 24,25–27,90 GHz, verificando os blocos e restrições; incluir na
 revisão 1.427–1.518, 1.890–1.910 e 4.830–4.950 MHz. A faixa de 1,5 GHz
@@ -186,12 +187,16 @@ Como responsável técnico, quero uma matriz de regras revisada para que a
 atualização seja justificável e rastreável.
 
 - Comparar as faixas existentes e as quatro faixas ausentes de RF-01 com
-  fontes oficiais consolidadas; anotar também Banda S e a lacuna de 900 MHz.
+  as fontes compiladas de RF-01; anotar também Banda S e a lacuna de 900 MHz.
 - Registrar, para cada decisão, os blocos efetivamente aplicáveis, serviço,
-  duplexação, vigência, restrições, fonte e data da consulta.
+  duplexação, vigência, restrições, fonte, data da consulta e responsável.
+- Usar as restrições para diagnóstico, não para excluir ocorrências do
+  banco por canalização ou validar licenças. Linhas sintéticas
+  `CANALIZACAO-SMP` são possibilidades de canalização que orientam a
+  consulta do ato, não registros de licença.
 - Identificar dúvidas e obter aprovação técnica/regulatória antes de publicar
   qualquer novo arranjo; não marcar frequência ou estação como autorizada
-  apenas por constar da matriz.
+  apenas por constar da [matriz regulatória](research/matriz-regulatoria-smp.md).
 
 ### SMP-03 — Representar arranjos e versões
 
@@ -226,6 +231,21 @@ blocos, inclusive quando cobre mais de um bloco adjacente.
   sem decisão automática sobre a licença.
 - Em modo de diagnóstico, os resultados atuais permanecem inalterados; a
   aplicação de uma nova política à saída requer opção explícita.
+
+**Convenção de diagnóstico aprovada em 10/12/2026:** calcular o intervalo pelo
+centro em MHz e pela largura de emissão em kHz, sem arredondar aos limites
+dos blocos. Um toque na borda não conta como sobreposição, mas uma emissão
+com extremos iguais aos do bloco pode ter cobertura integral. Unir trechos
+contíguos apenas quando arranjo, sentido e offset coincidirem; se houver
+correspondências incompatíveis, registrar conflito, mesmo se também houver
+lacuna. Frequência e largura precisam ser positivas e finitas.
+
+Para diagnosticar sem alterar as saídas, carregar o catálogo com
+`load_channel_catalog()` e chamar `diagnose_channel(catalog, frequência_mhz,
+largura_khz)` em `extracao.smp_channel_rules`. O resultado inclui a cobertura,
+as regras e os sentidos encontrados ou os problemas nos campos de entrada.
+A ambiguidade entre TDD e suplemento em 1,5 GHz não é resolvida pela
+frequência sozinha. Nenhum diagnóstico determina a validade de uma licença.
 
 ### SMP-05 — Gerar apenas inferências rastreáveis
 

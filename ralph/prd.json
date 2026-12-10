@@ -6,8 +6,8 @@
     "D1: Escopo restrito a SMP, incluindo modos agrupado e full, descartes e consolidação; não abranger todo o SCM nem modificar a base da Anatel.",
     "D2: O resultado da canalização, status ou data de validade não é parecer jurídico nem prova de autorização individual; linhas inferidas não provam licença ou localização de terminal.",
     "D3: Preservar por padrão filtros, saídas, esquemas e comportamento legados. Diagnósticos e nova política são opt-in; eventual mudança do padrão requer aprovação e plano de reversão.",
-    "D4: Revisar fontes oficiais consolidadas, PDFF, atos aplicáveis e condições de transição antes de publicar regras. A pesquisa de 30/11/2026 não acessou integralmente todas as fontes.",
-    "D5: Representar FDD pareado, TDD e enlaces suplementares sem inventar pares. Revisar 1.427–1.518, 1.890–1.910, 4.830–4.950 MHz e 24,25–27,90 GHz; tratar Banda S por serviço e aplicação e não preencher automaticamente a lacuna 901–905/946–950 MHz.",
+    "D4: Antes de publicar regras da matriz geral de canalização, conferir as versões compiladas da Res. 773/2025 e do PDFF aprovado pela Res. 789/2026, com as condições de uso e de transição aplicáveis. Atos de requisitos técnicos, atos individuais, editais e termos de autorização não compõem a matriz; a verificação de um caso concreto é separada.",
+    "D5: Representar FDD pareado, TDD e enlaces suplementares sem inventar pares. Revisar 1,427–1,518 GHz, 1,890–1,910 GHz, 4,830–4,950 GHz e 24,25–27,90 GHz; tratar Banda S por serviço e aplicação e não preencher automaticamente a lacuna 901–905/946–950 MHz.",
     "D6: Distinguir cobertura completa, parcial, offsets mistos e falta de correspondência. A largura de emissão comparada com os blocos não substitui a análise do bloco efetivamente autorizado.",
     "D7: Dados de origem, status, validade e frequência de recepção são evidências distintas. Não inverter Tx/Rx nem substituir a inferência sem investigação; se faltar evidência, registrar a limitação.",
     "D8: Rastrear ocorrências após extração e separação de designações, inclusive repetidas; reconciliar mantidas, quarentena e descartadas por modo, com inferências contadas separadamente. A contagem começa após filtros da consulta.",
@@ -34,7 +34,6 @@
         ".venv/bin/python -m unittest tests.test_full_mode tests.test_full_pipeline_check",
         "MANUAL: Conferir o contrato e as contagens dos dois modos, repetir as comparações com o mesmo snapshot e registrar os comandos, resultados e limitações; o compare existente cobre a saída agrupada."
       ],
-      "passes": false,
       "passes": true,
       "notes": "Linha de base agrupada e full conferida no snapshot local; repetição full idêntica. Evidências, contagens e divergência do snapshot histórico registradas em ralph/progress.txt."
     },
@@ -43,24 +42,28 @@
       "title": "Aprovar a matriz regulatória",
       "priority": 2,
       "dependsOn": [],
-      "description": "Como responsável técnico, quero uma matriz de regras revisada e aprovada para que atualizações sejam justificáveis e rastreáveis. Consultar a versão consolidada das fontes oficiais e registrar dúvidas ou indisponibilidade, sem presumir autorização individual.",
+      "description": "Como responsável técnico, quero uma matriz geral de canalização revisada e aprovada para que atualizações sejam justificáveis e rastreáveis. Usar as versões compiladas da Res. 773/2025 e do PDFF da Res. 789/2026, sem verificar ou presumir autorizações individuais.",
       "acceptanceCriteria": [
-        "Comparar as faixas existentes e as quatro faixas ausentes descritas em D5 com a Resolução 773/2025 consolidada, o PDFF vigente e os atos específicos; registrar Banda S e a lacuna de 900 MHz.",
+        "Comparar as faixas existentes e as quatro faixas ausentes descritas em D5 com os textos compilados da Res. 773/2025 e do PDFF aprovado pela Res. 789/2026; registrar Banda S e a lacuna de 900 MHz.",
         "Registrar por decisão blocos efetivamente aplicáveis, serviço, duplexação, vigência, restrições, fonte oficial, data da consulta e responsável pela revisão.",
         "Distinguir a alternativa TDD ou suplementar FDD em 1,5 GHz, as restrições transitórias de 4,9 GHz e as condições de uso em 26 GHz.",
+        "Documentar que as condições da matriz orientam diagnósticos, não a exclusão de registros de origem por canalização nem a validação de licenças. Distinguir os registros de origem das linhas sintéticas CANALIZACAO-SMP, que indicam possibilidades para consulta do ato.",
         "Registrar dúvidas e obter aprovação técnica/regulatória explícita antes de considerar a matriz aprovada ou publicar qualquer arranjo."
       ],
       "verify": [
-        "MANUAL: Conferir fontes consolidadas, referências, faixas, transições e evidência de aprovação técnica/regulatória da matriz."
+        "MANUAL: Conferir fontes compiladas, referências, blocos, restrições e tratamento diagnóstico; registrar responsável, data e aprovação técnica/regulatória explícita da matriz."
       ],
-      "passes": false,
-      "notes": "Bloqueado se fontes necessárias ou aprovação responsável estiverem indisponíveis; registrar a pendência e solicitar orientação."
+      "passes": true,
+      "notes": "Verificação manual concluída com os dois aceites de 09/12/2026 na seção 10 de docs/research/matriz-regulatoria-smp.md: fonte compilada conferida pelo revisor às 15:08 e matriz geral aprovada às 15:11. O aceite inclui a normalização editorial do bloco 10 de 4,9 GHz, os blocos candidatos e o uso das restrições para diagnóstico. A ressalva de proveniência da 773 permanece documentada; o aceite não valida licenças nem autoriza publicação. SMP-03 elegível; legado inalterado."
     },
     {
       "id": "SMP-03",
       "title": "Representar arranjos e versões",
       "priority": 3,
-      "dependsOn": ["SMP-01", "SMP-02"],
+      "dependsOn": [
+        "SMP-01",
+        "SMP-02"
+      ],
       "description": "Como implementador, quero representar os arranjos aprovados sem transformar TDD ou suplementos em pares FDD artificiais. Escolher a representação mais simples que registre metadados e preserve o carregamento legado.",
       "acceptanceCriteria": [
         "A representação distingue FDD pareado, TDD e suplemento, com unidades, limites, serviço, vigência, restrições e fontes rastreáveis.",
@@ -73,14 +76,16 @@
         ".venv/bin/python -m unittest tests.test_smp_channel_rules",
         ".venv/bin/python -m unittest tests.test_full_mode tests.test_full_pipeline_check"
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Catálogo 2026-12-09.1 em extracao/smp_channel_rules.json, com carregamento opt-in via extracao.smp_channel_rules.load_channel_catalog e rastreabilidade por versão e SHA-256. Representa 330 blocos físicos aprovados e o suplemento de 1,5 GHz como alternativa nos mesmos blocos, sem gerar par. Configurações inválidas falham explicitamente; o fluxo agrupado e full continua usando a CSV legada. Verificações registradas em ralph/progress.txt."
     },
     {
       "id": "SMP-04",
       "title": "Diagnosticar cobertura e ambiguidades",
       "priority": 4,
-      "dependsOn": ["SMP-03"],
+      "dependsOn": [
+        "SMP-03"
+      ],
       "description": "Como analista, quero identificar cobertura completa, parcial e ambígua, inclusive quando um intervalo cruza blocos adjacentes, sem alterar silenciosamente as saídas existentes.",
       "acceptanceCriteria": [
         "Distinguir cobertura integral por blocos contíguos compatíveis, cobertura parcial, ausência de cobertura e conflitos de arranjos ou offsets.",
@@ -93,8 +98,8 @@
         ".venv/bin/python -m unittest tests.test_smp_channel_rules",
         ".venv/bin/python -m unittest tests.test_full_mode tests.test_full_pipeline_check"
       ],
-      "passes": false,
-      "notes": "Se a convenção de limites não estiver aprovada, registrar o bloqueio em vez de estabelecer validade jurídica por suposição."
+      "passes": true,
+      "notes": "Convenção de limites aprovada em 10/12/2026 e registrada em docs/prd-canalizacao-smp.md. O diagnóstico opt-in distingue cobertura integral, parcial, nenhuma, conflito e entradas inválidas ou ausentes; 892,75 MHz/5 MHz é parcial e 2.625 MHz/20 MHz é conflito. Não modifica as saídas legadas nem avalia a licença."
     },
     {
       "id": "SMP-05",
