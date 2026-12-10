@@ -1,0 +1,110 @@
+{
+  "version": "2026-12-09.1",
+  "frequency_unit": "kHz",
+  "service": "010",
+  "valid_from": "2025-02-03",
+  "reviewed_on": "2026-12-09",
+  "sources": [
+    "https://informacoes.anatel.gov.br/legislacao/resolucoes/2025/2002-resolucao-773",
+    "https://informacoes.anatel.gov.br/legislacao/resolucoes/2026/2157-resolucao-anatel-789",
+    "docs/research/matriz-regulatoria-smp.md, secoes 4, 5.1, 8.2 e 10"
+  ],
+  "rules": [
+    {
+      "id": "450-fdd", "arrangement": "fdd", "start_khz": 451000, "end_khz": 458000,
+      "width_khz": 100, "first_block": 1, "downlink_start_khz": 461000,
+      "source": "Res. 773, art. 9 e Tabela II; PDFF, Anexo IV, p. 60-63",
+      "restrictions": ["Res. 773, art. 33, III-VI: transicoes de sistemas legados.", "PDFF, Anexo VIII, itens 4-5: preferencia por redes privativas e protecao do SLP terrestre."]
+    },
+    {
+      "id": "700-fdd", "arrangement": "fdd", "start_khz": 703000, "end_khz": 748000,
+      "width_khz": 5000, "first_block": 1, "downlink_start_khz": 758000,
+      "source": "Res. 773, art. 10 e Tabela III; PDFF, Anexo IV, p. 64",
+      "restrictions": ["Uso restrito a area de prestacao; a destinacao de 748-758 MHz nao cria bloco na Tabela III."]
+    },
+    {
+      "id": "850-fdd", "arrangement": "fdd", "start_khz": 819000, "end_khz": 849000,
+      "width_khz": 5000, "first_block": 1, "downlink_start_khz": 864000,
+      "source": "Res. 773, art. 11 e Tabela IV; PDFF, Anexo IV, p. 65-66",
+      "restrictions": ["Res. 773, art. 33, VII-IX: transicoes de sistemas legados ate 2028-11-29."]
+    },
+    {
+      "id": "900-fdd-a", "arrangement": "fdd", "start_khz": 898500, "end_khz": 901000,
+      "width_khz": 2500, "first_block": 1, "downlink_start_khz": 943500,
+      "source": "Res. 773, art. 12 e Tabela V; PDFF, Anexo IV, p. 66-69",
+      "restrictions": ["Res. 773, art. 12: consignacao em pares, com agregacao minima de 5+5 MHz quando contiguos.", "Res. 773, art. 33, X: transicao ate 2032-12-22; em MG, ate 2035-04-29 para sistemas ja autorizados.", "PDFF, Anexo VIII, item 8: restricao ao servico auxiliar de radiodifusao e correlatos."]
+    },
+    {
+      "id": "900-fdd-b", "arrangement": "fdd", "start_khz": 905000, "end_khz": 915000,
+      "width_khz": 2500, "first_block": 2, "downlink_start_khz": 950000,
+      "source": "Res. 773, art. 12 e Tabela V; PDFF, Anexo IV, p. 66-69",
+      "restrictions": ["Res. 773, art. 12: consignacao em pares, com agregacao minima de 5+5 MHz quando contiguos.", "Res. 773, art. 33, X-XIII: transicoes e condicoes para usos anteriores.", "PDFF, Anexo VIII, itens 7-8: coexistencia ISM em 902-928 MHz e restricao ao servico auxiliar de radiodifusao e correlatos em 952,5-960 MHz."]
+    },
+    {
+      "id": "1500-tdd", "arrangement": "tdd", "start_khz": 1427000, "end_khz": 1517000,
+      "width_khz": 5000, "first_block": 1,
+      "source": "Res. 773, art. 13 e Tabela VI; PDFF, Anexo IV, p. 71-72",
+      "restrictions": ["Nao gerar bloco em 1517-1518 MHz. Res. 773, arts. 13 e 33, XIV: nao interferir em blocos adjacentes e observar transicao de usos anteriores.", "PDFF, Anexo VIII, itens 4-5 em 1487-1517 MHz (redes privativas e protecao do SLP), 9-10 em 1452-1472 MHz (telemetria aeronautica)."]
+    },
+    {
+      "id": "1500-supplement", "arrangement": "supplement", "start_khz": 1427000, "end_khz": 1517000,
+      "width_khz": 5000, "first_block": 1, "alternative_to": "1500-tdd",
+      "source": "Res. 773, art. 14 e Tabela VI",
+      "restrictions": ["Mesmos blocos e condicoes de faixa de 1500-tdd. Suplemento de subida ou descida: o sentido nao e determinado pelo bloco, sem par ou offset."]
+    },
+    {
+      "id": "1800-fdd", "arrangement": "fdd", "start_khz": 1710000, "end_khz": 1785000,
+      "width_khz": 5000, "first_block": 1, "downlink_start_khz": 1805000,
+      "source": "Res. 773, art. 15 e Tabela VII; PDFF, Anexo IV, p. 77",
+      "restrictions": ["Res. 773, art. 33, XV: transicao ate 2032-12-22; em MG, ate 2035-04-29 para sistemas ja autorizados."]
+    },
+    {
+      "id": "1900-tdd", "arrangement": "tdd", "start_khz": 1890000, "end_khz": 1910000,
+      "width_khz": 5000, "first_block": 1,
+      "source": "Res. 773, art. 16 e Tabela VIII-A; PDFF, Anexo IV, p. 77-78",
+      "restrictions": ["Res. 773, art. 33, XVI: transicao no trecho 1895-1910 MHz para sistemas sob a Res. 453/2006, ate 2024-02-08 ou pelo prazo remanescente, o que ocorrer primeiro.", "PDFF, Anexo VIII, itens 4-5 em 1900-1910 MHz: preferencia por redes privativas e protecao do SLP terrestre."]
+    },
+    {
+      "id": "2100-fdd", "arrangement": "fdd", "start_khz": 1920000, "end_khz": 1980000,
+      "width_khz": 5000, "first_block": 1, "downlink_start_khz": 2110000,
+      "source": "Res. 773, art. 18 e Tabela IX; PDFF, Anexo IV, p. 78-80",
+      "restrictions": ["Nao estender o par para a Banda S: PDFF, Anexo VIII, item 11."]
+    },
+    {
+      "id": "2300-tdd", "arrangement": "tdd", "start_khz": 2300000, "end_khz": 2400000,
+      "width_khz": 5000, "first_block": 1,
+      "source": "Res. 773, art. 19 e Tabela X; PDFF, Anexo IV, p. 81",
+      "restrictions": ["PDFF, Anexo VIII, itens 4-5: em 2390-2400 MHz, preferencia por redes privativas e protecao do SLP terrestre."]
+    },
+    {
+      "id": "2500-fdd", "arrangement": "fdd", "start_khz": 2500000, "end_khz": 2570000,
+      "width_khz": 5000, "first_block": 1, "downlink_start_khz": 2620000,
+      "source": "Res. 773, art. 20 e Tabela XI-A; PDFF, Anexo IV, p. 82-84",
+      "restrictions": ["Res. 773, art. 22: compartilhamento e coordenacao de MMDS nos trechos 2500-2510 e 2620-2630 MHz, quando aplicavel."]
+    },
+    {
+      "id": "2500-tdd", "arrangement": "tdd", "start_khz": 2570000, "end_khz": 2620000,
+      "width_khz": 5000, "first_block": 15,
+      "source": "Res. 773, art. 20 e Tabela XI-A; PDFF, Anexo IV, p. 82-84",
+      "restrictions": ["Res. 773, art. 20, par. 4: guarda dentro da propria subfaixa autorizada.", "Res. 773, arts. 21-22: arranjo alternativo e compartilhamento de MMDS, quando aplicavel."]
+    },
+    {
+      "id": "3500-tdd", "arrangement": "tdd", "start_khz": 3300000, "end_khz": 3800000,
+      "width_khz": 10000, "first_block": 1,
+      "source": "Res. 773, art. 23 e Tabela XII; PDFF, Anexo IV, p. 85-87",
+      "restrictions": ["Res. 773, art. 33, XVIII: transicao em 3300-3600 MHz.", "PDFF, Anexo VIII, itens 4-5: em 3700-3800 MHz, preferencia por redes privativas e protecao do SLP terrestre."]
+    },
+    {
+      "id": "4900-tdd", "arrangement": "tdd", "start_khz": 4830000, "end_khz": 4950000,
+      "width_khz": 5000, "first_block": 1,
+      "source": "Res. 773, art. 24 e Tabela XIII; PDFF, Anexo IV, p. 88; matriz, secoes 8 e 10",
+      "restrictions": ["Res. 773, art. 33, XIX: ate 2028-09-07, vedacao a licenciamento/consignacao, salvo quando nao houver interferencia prejudicial nos sistemas ponto a ponto especificados.", "Res. 773, art. 33, XX: transicoes em 4910-4950 MHz ate 2024-12-31 e 2028-09-06, ou pelo prazo remanescente se anterior.", "Bloco 10: 4875-4880 MHz e normalizacao editorial aprovada; tabela publicada: 4.875 a 4.480 MHz."]
+    },
+    {
+      "id": "26000-tdd", "arrangement": "tdd", "start_khz": 24250000, "end_khz": 27900000,
+      "width_khz": 50000, "first_block": 1,
+      "source": "Res. 773, art. 25 e Tabela XIV; PDFF, Anexo IV, p. 113-116",
+      "restrictions": ["Res. 773, arts. 27 e 33, XXI: condicoes de plataformas de alta altitude e transicao para sistemas anteriores.", "PDFF, Anexo VIII, itens 4-5: em 27500-27900 MHz, preferencia por redes privativas e protecao do SLP terrestre.", "PDFF, Anexo VIII, item 19: coordenacao previa em 26550-26850 MHz nos municipios especificados; coexistencia com satelite nos termos das notas B10.12, B10.13 e B10.13-A."]
+    }
+  ]
+}
