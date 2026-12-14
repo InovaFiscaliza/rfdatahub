@@ -13,9 +13,9 @@ EOF
 chmod 644 /etc/ssh/sshd_config.d/00-devcontainer.conf
 
 ssh-keygen -A
+
+install -d -o dev -g dev -m 700 /home/dev/.ssh
+install -o dev -g dev -m 600 /run/host-authorized_keys /home/dev/.ssh/authorized_keys
+
 /usr/sbin/sshd -t
 exec /usr/sbin/sshd
-
-touch ~/.ssh/authorized_keys
-chmod 700 ~/.ssh
-chmod 600 ~/.ssh/authorized_keys
