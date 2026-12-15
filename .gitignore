@@ -174,3 +174,6 @@ msodbcsql17/
 
 # Marimo session and persistent cache
 __marimo__/
+
+.codex/
+.pi/

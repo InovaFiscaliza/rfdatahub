@@ -195,8 +195,8 @@
         ".venv/bin/python -m unittest tests.test_smp_channel_rules tests.test_smp_quality tests.test_smp_audit tests.test_full_mode tests.test_full_pipeline_check",
         "MANUAL: Executar comparação agrupada e comparação independente full com o mesmo snapshot de SMP-01, registrando diferenças e eventuais limitações."
       ],
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Em 15/12/2026, o usuário aprovou substituir o snapshot irrecuperável de SMP-01 pelos caches locais atuais e confirmou que as sete linhas adicionais no consolidado full são registros novos no banco. Os 33 testes passaram. Com os mesmos caches e uma amostra de 50.000 linhas por fonte SMP/Telecom, a revisão de SMP-01 (7aa47164) e a atual produziram os mesmos quatro artefatos agrupados e cinco artefatos full, comparados separadamente. A comparação não reproduz o snapshot original."
     },
     {
       "id": "SMP-10",

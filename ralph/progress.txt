@@ -197,3 +197,25 @@
   DataFrames e descartes com e sem auditoria, em ambos os fluxos. A saída
   observada agrupada tinha 1.270 linhas e a full, 5.000; as inferências
   foram contadas separadamente (1.265 e 4.988).
+- SMP-09 concluída em 15/12/2026: passaram os 33 testes do PRD. Como o
+  snapshot original é irrecuperável, o usuário aprovou a comparação com os
+  caches locais atuais e confirmou que as sete linhas adicionais no
+  consolidado full são registros novos no banco. A revisão de SMP-01
+  (`7aa47164`) e a revisão atual (`b258831`) processaram os mesmos caches
+  com amostra de 50.000 linhas por fonte SMP/Telecom. A comparação exata
+  incluiu valores, tipos e ordem: quatro artefatos agrupados e cinco
+  artefatos na comparação independente full, todos idênticos entre as duas
+  revisões. O consolidado full teve 190.678 linhas em ambas, contra 190.671
+  no registro original de SMP-01. SMP-10 está elegível, sem autorização
+  de ativação ou publicação.
+  Evidências: `.venv/bin/python -m unittest tests.test_smp_channel_rules
+  tests.test_smp_quality tests.test_smp_audit tests.test_full_mode
+  tests.test_full_pipeline_check` → 33 testes OK (reexecutado após a
+  aprovação). A comparação extraiu `7aa47164` com `git archive` em diretório
+  temporário, executou `scripts.full_pipeline_check._run_grouped` e
+  `_run_full` com `CACHE_DIR` apontando para os caches atuais e comparou cada
+  artefato com `pd.testing.assert_frame_equal(check_exact=True)`. Formatos
+  idênticos: agrupado telecom 11.924x18, smp 16.268x18, estacoes 136.055x30,
+  log 5.024x1; full telecom_full 50.000x20, smp_full 99.764x20, estacoes
+  136.055x30, estacoes_full 190.678x30, log 5.024x1. Nenhum artefato foi
+  mantido nem comitado.
