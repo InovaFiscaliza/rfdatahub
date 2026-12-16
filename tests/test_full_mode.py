@@ -73,7 +73,12 @@ class FullOutputStemTests(unittest.TestCase):
                 tempfile.TemporaryDirectory() as folder,
             ):
                 source = source_class(read_cache=True, full=True)
-                self.assertEqual(source.output_stem, f"{source.stem}_full")
+                expected_stem = (
+                    "smp_catalog_full"
+                    if source_class is Smp
+                    else f"{source.stem}_full"
+                )
+                self.assertEqual(source.output_stem, expected_stem)
                 source.folder = Path(folder)
                 processed = pd.DataFrame(
                     {"result": ["full"]},
@@ -92,8 +97,8 @@ class FullOutputStemTests(unittest.TestCase):
 
                 source.save()
 
-                output = Path(folder) / f"{source.stem}_full.parquet"
-                discarded = Path(folder) / f"{source.stem}_full_discarded.parquet"
+                output = Path(folder) / f"{source.output_stem}.parquet"
+                discarded = Path(folder) / f"{source.output_stem}_discarded.parquet"
                 self.assertTrue(output.is_file())
                 self.assertTrue(discarded.is_file())
                 self.assertEqual(pd.read_parquet(output)["result"].tolist(), ["full"])
@@ -102,20 +107,25 @@ class FullOutputStemTests(unittest.TestCase):
                 cached_source.folder = Path(folder)
                 self.assertEqual(cached_source.df["result"].tolist(), ["full"])
 
-    def test_grouped_sources_keep_their_existing_output_stems(self):
+    def test_grouped_sources_use_their_configured_output_stems(self):
         for source_class in (Telecom, Smp):
             with (
                 self.subTest(source=source_class.__name__),
                 tempfile.TemporaryDirectory() as folder,
             ):
                 source = source_class(read_cache=True)
-                self.assertEqual(source.output_stem, source.stem)
+                expected_stem = "smp_catalog" if source_class is Smp else source.stem
+                self.assertEqual(source.output_stem, expected_stem)
                 source.folder = Path(folder)
                 source.df = pd.DataFrame({"result": ["grouped"]})
                 source.save()
-                self.assertTrue((Path(folder) / f"{source.stem}.parquet").is_file())
                 self.assertTrue(
-                    (Path(folder) / f"{source.stem}_discarded.parquet").is_file()
+                    (Path(folder) / f"{source.output_stem}.parquet").is_file()
+                )
+                self.assertTrue(
+                    (
+                        Path(folder) / f"{source.output_stem}_discarded.parquet"
+                    ).is_file()
                 )
 
 
@@ -179,7 +189,7 @@ class SmpFullFormatTests(unittest.TestCase):
         raw = TelecomFullFormatTests.make_raw_rows()
         raw["FreqTxMHz"] = "461.05"
         raw["Tecnologia"] = "4G"
-        source = Smp(read_cache=True, full=True)
+        source = Smp(read_cache=True, full=True, use_legacy_channels=True)
         result = source._format(raw)
 
         downlink = result[result["Fonte"] == "MOSAICO-LICENCIAMENTO"]
@@ -398,7 +408,7 @@ class StationGroupRowsTests(unittest.TestCase):
         self.assertEqual(json.loads(result.loc["6", "Log"]), [])
 
     def test_group_stats_count_downlink_rows_per_group(self):
-        smp = Smp(read_cache=True, full=True)
+        smp = Smp(read_cache=True, full=True, use_legacy_channels=True)
         df = pd.DataFrame(
             {
                 "Estação": ["2", "1", "1", "3"],

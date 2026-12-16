@@ -219,3 +219,47 @@
   log 5.024x1; full telecom_full 50.000x20, smp_full 99.764x20, estacoes
   136.055x30, estacoes_full 190.678x30, log 5.024x1. Nenhum artefato foi
   mantido nem comitado.
+- SMP-10 em análise, bloqueada para aprovação humana: os 33 testes do PRD
+  passaram. Comparação de impacto com os mesmos caches locais e primeiras
+  50.000 linhas SMP/Telecom, ambas as versões processadas agrupado e full.
+  Agrupado: linhas SMP legado/proposta 16.268/16.195; saídas consolidadas
+  136.055/135.982. Full: linhas SMP 99.764/99.449; consolidadas
+  190.678/190.593. Inferências 8.118/8.041 agrupado e 49.779/49.449 full.
+  Na amostra, o legado descartou 4/15 ocorrências, todas classificadas como
+  Uplink; a proposta reteve as 50.000 ocorrências, sem descarte ou
+  quarentena. As contagens de status e 14 combinações frequência/proveniência
+  diferiram em ambos os modos. Logo, a proposta opt-in altera as saídas;
+  diferenças não são validação de licenças. Consolidado agrupado teve 73
+  linhas a menos, full 85 a menos.
+  Benchmark único da execução completa da amostra: agrupado 75,099s/3.816MiB
+  legado e 69,137s/3.751MiB proposta; full 103,004s/3.789MiB e
+  94,044s/3.874MiB. O usuário aprovou limites de regressão de até 50% no
+  tempo e 10 GiB na memória; estas medições únicas ficaram abaixo dos limites,
+  sem repetição estatística. No cache SMP completo, as 53 ocorrências de
+  24,4–26,6 GHz foram classificadas agregadamente como cobertura TDD completa
+  pelo catálogo 2026-12-09.1, sem candidatos a inferência FDD. Isso não
+  verifica licenças individuais.
+  Antes da aprovação final, o legado seguia como padrão; o rollback do
+  catálogo é `use_legacy_channels=True`. SMP-02 aprovou a matriz regulatória;
+  a liberação técnica/regulatória para mudança do padrão foi aprovada
+  separadamente pelo usuário após os gates.
+- Decisões humanas SMP-10 recebidas em 15/12/2026: usuário aceitou o impacto
+  apenas para opt-in, decidiu manter diagnósticos sem novos descartes e
+  registrou "Ronaldo S.A. Batista - Approved" como aceite de consumidor.
+  Em resposta posterior, aprovou limites de regressão de até 50% no tempo e
+  10 GiB na memória e a liberação técnica/regulatória após os gates; também
+  aprovou a mudança do padrão após os gates. Inicialmente mantivemos o legado
+  enquanto esclarecíamos que a solicitação conflitava com o critério SMP-10;
+  em seguida, o usuário explicitamente supersedeu o critério e autorizou a
+  migração default.
+- SMP-10 concluída em 15/12/2026: `Smp` usa agora o catálogo aprovado por
+  padrão; `Smp(use_legacy_channels=True)` reverte explicitamente ao legado.
+  Os scripts de baseline/comparação usam esse opt-out para comparar o fluxo
+  anterior. Os arquivos catalogados mantêm stems `smp_catalog` e
+  `smp_catalog_full`, separados das saídas legadas. Atualizados testes e
+  docs/PRD para a migração aprovada; auditoria detalhada continua opt-in.
+  Reexecutado `.venv/bin/python -m unittest tests.test_smp_channel_rules
+  tests.test_smp_quality tests.test_smp_audit tests.test_full_mode
+  tests.test_full_pipeline_check`: 34 testes OK. Aprovações, limites e
+  comparações agregadas constam acima. Não houve publicação externa nem
+  alteração da base de origem.

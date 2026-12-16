@@ -22,6 +22,18 @@ from extracao.smp_channel_rules import (
 
 
 class ChannelCatalogTests(unittest.TestCase):
+    def test_catalog_is_default_and_legacy_can_be_selected_for_rollback(self):
+        catalog = load_channel_catalog()
+        default = Smp()
+        legacy = Smp(use_legacy_channels=True)
+
+        self.assertEqual(default.channel_catalog, catalog)
+        self.assertEqual(default.output_stem, "smp_catalog")
+        self.assertIsNone(legacy.channel_catalog)
+        self.assertEqual(legacy.output_stem, "smp")
+        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+            Smp(channel_catalog=catalog, use_legacy_channels=True)
+
     def test_loads_approved_arrangements_without_inventing_pairs(self):
         catalog = load_channel_catalog()
         rules = {rule.id: rule for rule in catalog.rules}
@@ -298,7 +310,8 @@ class CatalogInferenceTests(unittest.TestCase):
                     self.assertEqual(history[0], {"Log": "Registro de origem"})
 
                 folder = Path(directory)
-                legacy = folder / f"{Smp(full=full).output_stem}.parquet"
+                legacy_stem = Smp(full=full, use_legacy_channels=True).output_stem
+                legacy = folder / f"{legacy_stem}.parquet"
                 legacy.write_bytes(b"legacy")
                 source.save(folder)
                 self.assertTrue((folder / f"{stem}.parquet").is_file())

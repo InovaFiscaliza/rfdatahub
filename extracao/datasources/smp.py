@@ -43,7 +43,13 @@ from ..smp_audit import (
     TOKEN,
     SmpAudit,
 )
-from ..smp_channel_rules import Arrangement, ChannelCatalog, Coverage, diagnose_channel
+from ..smp_channel_rules import (
+    Arrangement,
+    ChannelCatalog,
+    Coverage,
+    diagnose_channel,
+    load_channel_catalog,
+)
 from .mosaico import Mosaico, full_columns
 
 # %% ../../nbs/01g_smp.ipynb #8d9145cb
@@ -66,11 +72,20 @@ class Smp(Mosaico):
         *,
         channel_catalog: ChannelCatalog | None = None,
         audit_reference: datetime | None = None,
+        use_legacy_channels: bool = False,
     ) -> None:
         super().__init__(mongo_uri, read_cache)
         self.limit = limit
         self.full = full
-        self.channel_catalog = channel_catalog
+        if use_legacy_channels and channel_catalog is not None:
+            raise ValueError(
+                "Smp: channel_catalog and use_legacy_channels are mutually exclusive"
+            )
+        self.channel_catalog = (
+            None
+            if use_legacy_channels
+            else channel_catalog or load_channel_catalog()
+        )
         self.audit_reference = audit_reference
         self._audit = None
 

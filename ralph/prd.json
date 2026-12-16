@@ -5,7 +5,7 @@
   "decisions": [
     "D1: Escopo restrito a SMP, incluindo modos agrupado e full, descartes e consolidação; não abranger todo o SCM nem modificar a base da Anatel.",
     "D2: O resultado da canalização, status ou data de validade não é parecer jurídico nem prova de autorização individual; linhas inferidas não provam licença ou localização de terminal.",
-    "D3: Preservar por padrão filtros, saídas, esquemas e comportamento legados. Diagnósticos e nova política são opt-in; eventual mudança do padrão requer aprovação e plano de reversão.",
+    "D3: Preservar filtros, saídas, esquemas e comportamento legados até aprovação explícita e plano de reversão. Em SMP-10, o usuário aprovou o catálogo como padrão e o legado permanece disponível por use_legacy_channels=True.",
     "D4: Antes de publicar regras da matriz geral de canalização, conferir as versões compiladas da Res. 773/2025 e do PDFF aprovado pela Res. 789/2026, com as condições de uso e de transição aplicáveis. Atos de requisitos técnicos, atos individuais, editais e termos de autorização não compõem a matriz; a verificação de um caso concreto é separada.",
     "D5: Representar FDD pareado, TDD e enlaces suplementares sem inventar pares. Revisar 1,427–1,518 GHz, 1,890–1,910 GHz, 4,830–4,950 GHz e 24,25–27,90 GHz; tratar Banda S por serviço e aplicação e não preencher automaticamente a lacuna 901–905/946–950 MHz.",
     "D6: Distinguir cobertura completa, parcial, offsets mistos e falta de correspondência. A largura de emissão comparada com os blocos não substitui a análise do bloco efetivamente autorizado.",
@@ -208,15 +208,15 @@
         "Comparar legado e proposta sobre o mesmo snapshot em ambos os modos: volume por categoria, frequência e procedência, retenções, descartes e impacto nos arquivos consolidados.",
         "Justificar diferenças; considerar as 53 linhas NR como casos históricos de impacto, não como licenças individualmente verificadas.",
         "Medir tempo e memória frente à linha de base; limiares e regressões devem ser aprovados antes da ativação.",
-        "Manter legado como padrão, ativar o novo fluxo apenas por opção explícita e documentar contratos, diferenças e plano de reversão.",
+        "Após as aprovações humanas registradas, ativar o catálogo aprovado por padrão; manter use_legacy_channels=True como reversão explícita e documentar contratos e diferenças.",
         "Antes de publicar ou mudar o padrão, obter aprovação técnica/regulatória, decisão de produto sobre políticas pendentes e aceite dos consumidores."
       ],
       "verify": [
         ".venv/bin/python -m unittest tests.test_smp_channel_rules tests.test_smp_quality tests.test_smp_audit tests.test_full_mode tests.test_full_pipeline_check",
         "MANUAL: Revisar comparação dos dois modos, métricas de desempenho, plano de reversão e evidências de todas as aprovações; não publicar sem autorização explícita."
       ],
-      "passes": false,
-      "notes": "Ativação e publicação dependem de aprovações humanas; registrar bloqueios e não executar publicação automaticamente."
+      "passes": true,
+      "notes": "Impacto medido em 15/12/2026 nos mesmos caches locais, primeiras 50.000 linhas SMP/Telecom, ambos os modos. A suíte de verificação passou com 34 testes após a mudança de default. Comparação agregada em ralph/progress.txt: no agrupado, legado/proposta produziram 16.268/16.195 linhas SMP e 136.055/135.982 linhas consolidadas; no full, 99.764/99.449 e 190.678/190.593. Inferências caíram 8.118→8.041 agrupado e 49.779→49.449 full; descartes legado (4/15, todos uplink na amostra) caíram a zero na proposta, que reteve 50.000 ocorrências com quarentena zero. Há diferenças nas contagens por status, frequências e proveniência; são impacto de processamento, não validação jurídica. Benchmark único de pipeline agrupado: 75,099s/3816 MiB legado e 69,137s/3751 MiB proposta; full: 103,004s/3789 MiB e 94,044s/3874 MiB. O usuário aprovou limites de regressão de até 50% no tempo e 10 GiB na memória; os benchmarks únicos da amostra ficaram abaixo desses limites, sem repetição estatística. No cache SMP completo, as 53 ocorrências de 24,4–26,6 GHz foram classificadas agregadamente como cobertura TDD completa pelo catálogo 2026-12-09.1, sem candidatos a inferência FDD; isso não valida licenças individuais. O usuário aprovou o impacto, decidiu manter diagnósticos sem novos descartes, registrou aceite de consumidor por Ronaldo S.A. Batista e aprovou a mudança do padrão após os gates, incluindo liberação técnica/regulatória. Posteriormente, explicitamente supersedeu o critério de SMP-10 que mantinha legado como padrão. O catálogo foi ativado por padrão em Smp; use_legacy_channels=True restaura o legado. scripts/full_pipeline_check explicita esse modo nos comparadores/baselines. A verificação manual e as aprovações estão registradas em ralph/progress.txt. Sem publicação externa ou alteração de dados de origem."
     }
   ]
 }

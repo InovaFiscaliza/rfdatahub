@@ -85,7 +85,9 @@ def _load_offline_sources(output_dir: Path, sample: int) -> L:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     telecom = _process_source(Telecom(read_cache=True), output_dir, sample)
-    smp = _process_source(Smp(read_cache=True), output_dir, sample)
+    smp = _process_source(
+        Smp(read_cache=True, use_legacy_channels=True), output_dir, sample
+    )
     srd = _process_source(SRD(read_cache=True), output_dir, sample)
     stel = _process_source(Stel(read_cache=True), output_dir, sample)
     radcom = _process_source(Radcom(read_cache=True), output_dir, sample)
@@ -118,7 +120,11 @@ def _run_full(output_dir: Path, sample: int) -> dict[str, pd.DataFrame]:
     _check_offline_inputs()
     output_dir.mkdir(parents=True, exist_ok=True)
     telecom = _process_source(Telecom(read_cache=True, full=True), output_dir, sample)
-    smp = _process_source(Smp(read_cache=True, full=True), output_dir, sample)
+    smp = _process_source(
+        Smp(read_cache=True, full=True, use_legacy_channels=True),
+        output_dir,
+        sample,
+    )
     others = [
         _process_source(source, output_dir, sample)
         for source in (SRD(read_cache=True), Stel(read_cache=True), Radcom(read_cache=True))
@@ -176,12 +182,14 @@ def full_invariants(
             f"equal eligible full rows ({full_eligible_rows})."
         )
 
-    grouped_smp_source = Smp(read_cache=True)
+    grouped_smp_source = Smp(read_cache=True, use_legacy_channels=True)
     grouped_smp_source.folder = CACHE_DIR
     _sample_raw_cache(grouped_smp_source, sample)
     grouped_smp_source.update()
 
-    full_smp_source = Smp(read_cache=True, full=True)
+    full_smp_source = Smp(
+        read_cache=True, full=True, use_legacy_channels=True
+    )
     full_smp_source.folder = CACHE_DIR
     _sample_raw_cache(full_smp_source, sample)
     full_smp_source.update()

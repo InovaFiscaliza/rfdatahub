@@ -1,7 +1,8 @@
 # PRD — Canalização e qualidade dos dados do SMP
 
-**Status:** proposta para aprovação; não é autorização de implementação nem
-parecer jurídico.
+**Status:** aprovada para implementação e mudança do padrão em 15/12/2026,
+com catálogo SMP como configuração default e reversão explícita para o legado.
+Não é parecer jurídico nem valida licença individual.
 
 **Data de referência:** 30/11/2026.
 
@@ -62,10 +63,10 @@ o PRD anterior foi preservado em
   representados. Essa comparação não substitui a análise do bloco autorizado.
 - **Referência temporal:** data e hora usadas para avaliar vigência, com
   fuso e tratamento de datas sem horário definidos e registrados.
-- **Padrão de compatibilidade proposto:** a execução atual permanece o
-  padrão; diagnóstico e comportamento alterado são opt-in até aprovação.
-  Resultados ambíguos não são corrigidos ou classificados como ilegais
-  automaticamente.
+- **Padrão de compatibilidade:** o catálogo aprovado é o padrão após a
+  aprovação registrada; `use_legacy_channels=True` restaura explicitamente
+  o processamento legado. Resultados ambíguos não são corrigidos nem
+  classificados como ilegais automaticamente.
 
 ## 4. Requisitos funcionais
 
@@ -264,16 +265,17 @@ de licença ou de localização real.
 - A faixa de 26 GHz, após aprovação da matriz, é reconhecida como TDD no
   contexto aplicável, mantendo a ocorrência de origem sem gerar par FDD.
 
-O fluxo experimental é opt-in: `Smp(channel_catalog=load_channel_catalog())`
-(com `full=True` para o modo full). Ele grava `smp_catalog.parquet` ou
-`smp_catalog_full.parquet`, sem substituir as saídas legadas. O diagnóstico de
-canalização não descarta observações. Somente um downlink FDD de estação base
-(`FB` na origem) com cobertura integral e offset coerente gera um uplink;
-uplinks observados nunca são invertidos. O `Log` registra o diagnóstico e, se
-houver inferência, a frequência observada, a origem, o offset, a regra, a
-versão e o SHA-256 do catálogo. A linha sintética continua sendo `ML` de
-`CANALIZACAO-SMP`, não uma licença ou localização de terminal. Os demais
-filtros, agrupamentos e a publicação não mudam nesta etapa.
+O catálogo aprovado é usado por padrão em `Smp` (também no modo `full`). Ele
+grava `smp_catalog.parquet` ou `smp_catalog_full.parquet`, preservando os
+artefatos legados separados. Para reverter explicitamente, construir
+`Smp(use_legacy_channels=True)`. O diagnóstico de canalização não descarta
+observações. Somente um downlink FDD de estação base (`FB` na origem) com
+cobertura integral e offset coerente gera um uplink; uplinks observados nunca
+são invertidos. O `Log` registra o diagnóstico e, se houver inferência, a
+frequência observada, a origem, o offset, a regra, a versão e o SHA-256 do
+catálogo. A linha sintética continua sendo `ML` de `CANALIZACAO-SMP`, não uma
+licença ou localização de terminal. A política aprovada mantém diagnósticos
+de status/validade sem novos filtros, descartes ou quarentena.
 
 ### SMP-06 — Investigar uplinks em estações base
 
@@ -439,8 +441,9 @@ resultado consumido pela biblioteca.
   de teste de impacto, não como licenças individualmente verificadas.
 - Medir tempo e memória frente à linha de base; limiares e eventuais
   regressões exigem aprovação antes de ativação.
-- Manter o comportamento legado por padrão, com ativação explícita do novo
-  fluxo, plano de reversão e documentação dos contratos e diferenças.
+- Tornar o catálogo aprovado o padrão após a aprovação humana registrada;
+  manter `use_legacy_channels=True` como reversão explícita, preservar
+  artefatos legados separados e documentar os contratos e diferenças.
 - Publicar o novo comportamento somente após aprovação técnica/regulatória,
   decisão de produto sobre políticas pendentes e aceite dos consumidores.
 
@@ -460,24 +463,25 @@ resultado consumido pela biblioteca.
    revisão das fontes oficiais e da aprovação responsável. Não se usa
    redução de descartes como substituto dessa revisão.
 
-## 7. Decisões pendentes e marcos
+## 7. Decisões de produto e rollout
 
-Antes da ativação, responsáveis pelo produto e pela análise regulatória
-devem decidir e registrar:
+Em 15/12/2026, o usuário aprovou manter status e validade como diagnósticos,
+sem filtros ou novos descartes/quarentena; aceitou o impacto observado e
+registrou o aceite de consumidor por Ronaldo S.A. Batista. A análise
+técnica/regulatória aprovou a mudança do padrão após os gates. Os limites
+aprovados são regressão máxima de 50% no tempo e 10 GiB na memória. O
+benchmark da amostra ficou abaixo desses limites; ver detalhes e limitações
+em [`ralph/progress.txt`](../ralph/progress.txt).
 
-- Eventual alteração dos filtros ou da saída com base em status ou
-  validade; a política diagnóstica está aprovada na SMP-07.
-- Disposição de frequências de uplink em estações base, de cobertura
-  parcial, offsets mistos e eventuais dados de recepção conflitantes.
-- Convenção para limites de blocos e precisão numérica; tratamento de
-  designações que atravessam blocos ou arranjos.
-- Versão e migração de esquemas públicos; impacto aceitável de desempenho.
-  A política de acesso e retenção da auditoria local está na SMP-08.
-- Autoridade responsável pela revisão da matriz e pela aprovação da
-  ativação, inclusive das condições transitórias e da Banda S.
+O catálogo é o padrão. Para rollback explícito, usar
+`Smp(use_legacy_channels=True)`. Esse caminho continua sendo usado pelas
+ferramentas de baseline para comparar o comportamento legado. Os arquivos
+catalogados (`smp_catalog*.parquet`) são separados dos arquivos legados
+(`smp*.parquet`); consumidores devem selecionar o contrato pretendido. A
+auditoria detalhada permanece opt-in via `audit_reference` e local.
 
-**Marcos propostos:** (1) linha de base e matriz aprovadas; (2) modelo e
-diagnóstico em paralelo ao legado; (3) investigação, qualidade, auditoria e
-testes; (4) comparação de impacto e liberação opt-in; (5) eventual mudança
-do padrão somente após decisão explícita. Cada marco conserva a
-possibilidade de continuar usando o comportamento anterior.
+As 53 ocorrências NR entre 24,4 e 26,6 GHz presentes no cache foram
+classificadas agregadamente como TDD com cobertura completa e sem inferências
+FDD. Essa análise não verifica autorizações individuais. A publicação de
+dados em qualquer serviço externo ou alteração da base de origem não foi
+autorizada por esta decisão.

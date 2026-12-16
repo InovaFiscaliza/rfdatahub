@@ -99,8 +99,14 @@ class SmpAuditTests(unittest.TestCase):
                         full=full,
                         channel_catalog=rules,
                         audit_reference=self.reference,
+                        use_legacy_channels=rules is None,
                     )
-                    baseline = Smp(read_cache=True, full=full, channel_catalog=rules)
+                    baseline = Smp(
+                        read_cache=True,
+                        full=full,
+                        channel_catalog=rules,
+                        use_legacy_channels=rules is None,
+                    )
                     self.process(source, self.raw())
                     self.process(baseline, self.raw())
                     pd.testing.assert_frame_equal(source.df, baseline.df)
@@ -168,7 +174,11 @@ class SmpAuditTests(unittest.TestCase):
                         self.assertNotIn(private, summary_text)
 
     def test_failed_persistence_leaves_completed_runs_unchanged(self):
-        source = Smp(read_cache=True, audit_reference=self.reference)
+        source = Smp(
+            read_cache=True,
+            audit_reference=self.reference,
+            use_legacy_channels=True,
+        )
         self.process(source, self.raw())
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -184,7 +194,12 @@ class SmpAuditTests(unittest.TestCase):
             self.assertEqual((first / "summary.json").read_bytes(), marker)
 
     def test_zero_occurrences_are_a_complete_run(self):
-        source = Smp(read_cache=True, full=True, audit_reference=self.reference)
+        source = Smp(
+            read_cache=True,
+            full=True,
+            audit_reference=self.reference,
+            use_legacy_channels=True,
+        )
         self.process(source, self.raw().iloc[:0])
         with tempfile.TemporaryDirectory() as directory:
             run = source.save(Path(directory))
