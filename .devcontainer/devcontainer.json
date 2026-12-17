@@ -72,7 +72,10 @@
         "--volume=/data:/assets/monitoring:ro,z",
         "--volume=/mnt/data:/assets/shared:ro,z",
         "--env-file",
-        ".devcontainer/devcontainer.env"
+        ".devcontainer/devcontainer.env",
+        "--cpus=8",
+        "--memory=24g",
+        "--memory-swap=4g"
     ],
     "customizations": {
         "vscode": {
