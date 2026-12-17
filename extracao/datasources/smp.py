@@ -68,7 +68,7 @@ class Smp(Mosaico):
         mongo_uri: str = MONGO_URI,
         limit: int = 0,
         read_cache: bool = False,
-        full: bool = False,
+        full: bool = True,
         *,
         channel_catalog: ChannelCatalog | None = None,
         audit_reference: datetime | None = None,
@@ -95,8 +95,9 @@ class Smp(Mosaico):
 
     @property
     def output_stem(self):
-        stem = f"{self.stem}_catalog" if self.channel_catalog is not None else self.stem
-        return f"{stem}_full" if self.full else stem
+        # stem = f"{self.stem}_catalog" if self.channel_catalog is not None else self.stem
+        # return f"{stem}_full" if self.full else stem
+        return f"{self.stem}_full" if self.full else self.stem
 
     @property
     def collection(self):
