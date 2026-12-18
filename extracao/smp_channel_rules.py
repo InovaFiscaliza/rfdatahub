@@ -93,11 +93,11 @@ class ChannelCatalog:
 
 
 class Coverage(str, Enum):
-    COMPLETE = "complete"
-    PARTIAL = "partial"
-    NONE = "none"
-    CONFLICT = "conflict"
-    INVALID_INPUT = "invalid_input"
+    COMPLETE = "completa"
+    PARTIAL = "parcial"
+    NONE = "nenhuma"
+    CONFLICT = "conflito"
+    INVALID_INPUT = "entrada_inválida"
 
 
 @dataclass(frozen=True)
@@ -126,9 +126,9 @@ def _diagnostic_number(value: object, field: str) -> tuple[Decimal | None, str |
     try:
         number = Decimal(str(value))
     except DecimalException:
-        return None, f"{field}_invalid"
+        return None, f"{field}_inválido"
     if not number.is_finite() or number <= 0:
-        return None, f"{field}_invalid"
+        return None, f"{field}_inválido"
     return number, None
 
 
@@ -152,17 +152,17 @@ def diagnose_channel(
             center_khz = center * 1000
         except DecimalException:
             return ChannelDiagnosis(
-                Coverage.INVALID_INPUT, issues=("frequency_invalid",)
+                Coverage.INVALID_INPUT, issues=("frequência_inválida",)
             )
         try:
             half_width = width / 2
             start, end = center_khz - half_width, center_khz + half_width
         except DecimalException:
             return ChannelDiagnosis(
-                Coverage.INVALID_INPUT, issues=("bandwidth_invalid",)
+                Coverage.INVALID_INPUT, issues=("largura_de_banda_inválida",)
             )
     if not start < center_khz < end:
-        return ChannelDiagnosis(Coverage.INVALID_INPUT, issues=("bandwidth_invalid",))
+        return ChannelDiagnosis(Coverage.INVALID_INPUT, issues=("largura_de_banda_inválida",))
 
     matches = []
     for rule in catalog.rules:

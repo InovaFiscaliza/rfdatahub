@@ -274,7 +274,7 @@ class Smp(Mosaico):
                     f"{match.rule.id}/{match.rule.arrangement.value}/{match.direction}"
                     for match in diagnosis.matches
                 )
-                log = f"MOSAICO-SMP: cobertura={diagnosis.coverage.value}; {version}; regras={matches or '-'}"
+                log = f"MOSAICO-SMP: cobertura={diagnosis.coverage.value}; regras={matches or '-'}"
                 if audited:
                     diagnoses.append(diagnosis.coverage.value)
                     rules.append(matches or None)
@@ -295,10 +295,10 @@ class Smp(Mosaico):
                             )
                             log += (
                                 "; inferencia=downlink FDD de estacao base com cobertura integral"
-                                f"; origem=MOSAICO-LICENCIAMENTO; offset_khz={offset}"
+                                f"; offset_khz={offset}"
                             )
                         else:
-                            log += f"; sem inferencia: classe de origem {station_class} nao e FB"
+                            log += f"; sem inferencia: classe de origem {station_class} não é FB"
                 frequencies.append(inferred)
                 history = (
                     json.loads(previous) if pd.notna(previous) and previous else []
